@@ -85,9 +85,18 @@ and native ad/tracker blocking.
   App now shows "Read and write access to code, issues, and pull requests"
   (installation 187893940, All repositories), so MCP writes may work again —
   retry once before falling back to the web UI.
+- **Trial build stage 1 STARTED 1 Dec 2026, 20:02 PKT:** run
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/46674254172
+  (run #1, Chromium 147.0.7727.101, fresh start, commit 45b8e5a).
+  Stage 1 job "Stage 1 (Windows x64)" in progress. Watch for: exit 124
+  (timeout → build-artifact uploaded → stage 2 auto-dispatched) vs real
+  build error (fix the cause, do not just re-run). No MCP workflow-run
+  read tool exists — check status via the GitHub Actions web page or the
+  public API (see memory note 1 Dec 2026).
 - **Not done:** code, first build, installer, Store listing.
-- **Next step:** run the first trial build of stock Chromium (stage 1) to
-  measure the real build time and verify the artifact-storage question.
+- **Next step:** monitor stage 1; when it times out cleanly, confirm stage 2
+  auto-dispatched and the build-artifact uploaded (~15 GB — the unresolved
+  artifact-storage question gets its answer here).
 
 ## 5. Where everything lives
 
