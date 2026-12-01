@@ -88,13 +88,17 @@ and native ad/tracker blocking.
 - **Trial build stage 1 STARTED 1 Dec 2026, 20:02 PKT:** run
   https://github.com/earncontinue/daf-browser-desktop/actions/runs/46674254172
   (run #1, Chromium 147.0.7727.101, fresh start, commit 45b8e5a).
-  Stage 1 job "Stage 1 (Windows x64)" in progress. Watch for: exit 124
-  (timeout → build-artifact uploaded → stage 2 auto-dispatched) vs real
-  build error (fix the cause, do not just re-run). No MCP workflow-run
-  read tool exists — check status via the GitHub Actions web page or the
-  public API (see memory note 1 Dec 2026).
+  **Run #1 FAILED 20:05 PKT (2m 47s)** at "Fetch Chromium source":
+  `fetch chromium --no-history` rejected ("Got bad arguments
+  ['--no-history']") — fetch.py parses options only BEFORE the config name
+  (verified in fetch.py `handle_args` source). Fixed the same evening:
+  `fetch --no-history chromium`, plus the tag line dropped the invalid
+  `git fetch --no-history` (`git fetch` has no such flag). D: had 147 GiB
+  free and 16,379 MB RAM — disk/RAM were not the problem. Re-dispatched
+  as run #2 (see memory note 1 Dec 2026). No MCP workflow-run read tool
+  exists — check status via the GitHub Actions web page.
 - **Not done:** code, first build, installer, Store listing.
-- **Next step:** monitor stage 1; when it times out cleanly, confirm stage 2
+- **Next step:** monitor run #2; when it times out cleanly, confirm stage 2
   auto-dispatched and the build-artifact uploaded (~15 GB — the unresolved
   artifact-storage question gets its answer here).
 
