@@ -68,14 +68,19 @@ Check these on the first run and record the answers in the changelog:
    Microsoft's server (~1 GB) and installs DesktopCPP + debuggers. Note
    how long it takes; if the URL 404s, replace it with the current SDK
    installer link from Microsoft Learn.
-4. **Tag pinning.** The `git fetch tag` + `checkout tags/<version>` step
-   is the least-tested part of this workflow. If it fails, check that
-   the version string matches a real Chromium tag.
-5. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
+4. **Tag pinning.** Run #1 (1 Dec 2026, 20:02 PKT) FAILED at `fetch chromium
+--no-history` — fetch.py only parses options placed BEFORE the config
+   name, so the trailing flag was rejected ("Got bad arguments
+   ['--no-history']"). Fixed the same evening: `fetch --no-history chromium`,
+   and the tag fetch line dropped the invalid `git fetch --no-history`
+   (`git fetch` has no such flag) → `git fetch --depth 1 origin tag
+   "$CHROMIUM_VERSION"`. Re-dispatched as run #2. If the tag step fails
+   again, check that the version string matches a real Chromium tag.
+6. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
    dispatched automatically. `gh workflow run` from `GITHUB_TOKEN` is
    supposed to trigger a new run (exempt from the no-cascade rule) —
    verify it actually happens; if not, resume manually (see above).
-6. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
+7. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
    exists in the `daf-browser-installer` artifact and record its size
    (estimate 120–170 MB).
 
