@@ -1,0 +1,93 @@
+# Staged build workflow — notes
+
+Workflow file: `staged-build.yml` (Windows x64 only — no Android, no Linux).
+Pattern copied from ungoogled-chromium-windows (16-stage chain); its
+patches are NOT copied. Phase 0 trial builds **stock Chromium** to prove
+the pipeline; DAF branding patches land in Phase 1.
+
+## How the stages flow
+
+```
+Stage 1 (fresh)                          Stages 2-16 (resume)
+─────────────────                        ─────────────────────
+1. Print disk/RAM (Get-PSDrive C, D)     1. Print disk/RAM
+2. Check out this repo (small)           2. Check out this repo
+3. Python 3.12 + depot_tools             3. Python 3.12 + depot_tools
+4. Windows SDK 10.0.28000.0              4. Windows SDK 10.0.28000.0
+5. fetch chromium --no-history            5. Download build-artifact from
+   + pin to CHROMIUM_VERSION tag             the previous run, extract to
+6. Apply daf-patches/*.patch (none yet)      D:\daf-browser\build
+7. gn gen (slim args)                    6-7. Same patch + gn gen steps
+8. autoninja -j 2, time-boxed            8. autoninja -j 2, time-boxed
+   (chrome + chromedriver                    (continues where stage N
+    + mini_installer)                         stopped)
+```
+
+Each stage job is capped at 350 minutes (under GitHub's 6-hour hosted
+job limit). The compile itself is time-boxed by `compile_timeout_seconds`
+(default 16200 = 4.5 h) so fetch/gn/zip/upload still fit inside the job.
+
+## What happens on each exit code
+
+| Compile exit | Meaning | What the workflow does |
+|---|---|---|
+| `0` | Build finished | Uploads `daf-browser-installer` artifact (`mini_installer.exe`, `chrome.exe`, `chromedriver.exe`, 30-day retention). Chain stops. |
+| `124` | Time budget used up | Deletes the previous `build-artifact`, zips `build/src` (~15 GB), uploads it as the new `build-artifact` (4-day retention), and dispatches stage N+1 automatically, resuming from this run. |
+| anything else | Real build error | Fails the run loudly. Do NOT just re-run — read the Compile step log and fix the cause. |
+
+## How to run it
+
+- **Start a fresh build:** Actions → "DAF Browser — staged Windows build"
+  → Run workflow → stage `1`, leave `resume_run_id` empty.
+- **Resume manually after a timeout** (if auto-chaining ever fails):
+  Run workflow → stage = last stage + 1, `resume_run_id` = the run ID of
+  the stage that timed out (shown on the run page URL).
+- **Release build:** push a tag `v*` (e.g. `v0.1.0`) — it starts stage 1
+  fresh. Never trigger per commit.
+- **Never run two chains at once** — the `concurrency` group blocks it,
+  because both would fight over the single `build-artifact`.
+
+Expected wall time for a clean x64 release: **15–35 hours** across up to
+16 stages (ungoogled's measured times for its own patch set).
+
+## First trial run — checklist
+
+Check these on the first run and record the answers in the changelog:
+
+1. **D: free space.** The first step prints `Get-PSDrive C, D`. Confirm
+   D: has ~100 GB+ free. Only 14 GB is guaranteed; GitHub is reformatting
+   D: with ReFS, so re-measure on every first run of a new image.
+2. **Artifact storage question (unresolved).** GitHub's plan table lists
+   500 MB free artifact storage, but its billing text says public-repo
+   usage is free — and ungoogled demonstrably uploads ~15 GB stage
+   artifacts. Watch whether the `build-artifact` upload succeeds. If it
+   fails with a quota error, the staged method is dead in this form and
+   the Oracle A1 self-hosted runner (research report §4.1) becomes the
+   primary method.
+3. **SDK install.** The SDK step downloads winsdksetup.exe from
+   Microsoft's server (~1 GB) and installs DesktopCPP + debuggers. Note
+   how long it takes; if the URL 404s, replace it with the current SDK
+   installer link from Microsoft Learn.
+4. **Tag pinning.** The `git fetch tag` + `checkout tags/<version>` step
+   is the least-tested part of this workflow. If it fails, check that
+   the version string matches a real Chromium tag.
+5. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
+   dispatched automatically. `gh workflow run` from `GITHUB_TOKEN` is
+   supposed to trigger a new run (exempt from the no-cascade rule) —
+   verify it actually happens; if not, resume manually (see above).
+6. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
+   exists in the `daf-browser-installer` artifact and record its size
+   (estimate 120–170 MB).
+
+## Open questions
+
+- Artifact-storage enforcement for public repos (see checklist item 2).
+- Exact stage count / wall time for DAF's own patch set — the first full
+  run is the measurement (ungoogled's 15–35 h is for its patch set).
+- `windows-2022` retirement date / D: drive future — re-validate per image.
+- PGO (`chrome_pgo_phase=0` now): first releases are slightly slower than
+  official Chrome; evaluate turning PGO on once the pipeline is stable.
+- Google API keys for Sync: needed later for sign-in/sync, not for the
+  first build. No keys in this repo, ever.
+- MSIX packaging and SignPath signing are separate jobs (Phase 3), not
+  part of this workflow.
