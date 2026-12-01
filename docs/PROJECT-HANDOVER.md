@@ -1,0 +1,268 @@
+# DAF Browser — Project Handover
+
+**Purpose of this file:** if this project is ever continued on another Muse account,
+upload this file (together with `PRODUCT-README.md` and `PRIVACY-POLICY.md`)
+and the new Muse will know what the project is, how it started, which version it
+is at, where everything lives, and how to finish it. Keep this file updated after
+every release.
+
+**Last updated:** 1 December 2026
+**Current version:** 0.1.0 — Phase 0. Public repo created; skeleton + staged build workflow prepared; no browser code yet, no build run yet.
+**Repository:** https://github.com/earncontinue/daf-browser-desktop (public, MPL-2.0). The older `earncontinue/daf-browser` repo (12 Nov 2026) is the separate Android Chromium fork — do not confuse the two.
+**Owner:** Hayat (hyperdaf.com). The browser will belong to the future company
+HyperDAF (not registered yet as of 30 Nov 2026).
+
+---
+
+## 1. What DAF Browser is
+
+DAF Browser is an open-source Chromium-based web browser for Windows (64-bit).
+It is a full Chromium fork — not a wrapper, not an Electron app, not CEF/WebView2 —
+because it must support full Chrome Web Store extensions (Manifest V3), tabs,
+and native ad/tracker blocking.
+
+- **Outputs:** a Windows `.exe` installer (for hyperdaf.com) and an `.msix`
+  package (for the Microsoft Store).
+- **Budget:** $0. No paid tools, no paid services, no paid certificates.
+- **Language inside the browser:** professional short English only (worldwide use).
+- **Licence:** MPL-2.0 (recommended; matches Brave and Firefox; OSI-approved, which
+  is required for free signing via SignPath Foundation).
+
+## 2. How to talk to the owner
+
+- The owner speaks **only Roman Urdu**. Reply to him **only in Roman Urdu**,
+  in a pure Pakistani Urdu voice. Never use a European/English accent in voice.
+- **Only work talk, brief and direct.** No extra talk, no long explanations.
+  ("fazool ki baatein mat karo.")
+- Give **one direct next step with its reason** — not a list of options — unless
+  he asks for options.
+- He types with difficulty and prefers voice. Keep answers short.
+- He does **no work himself** in this project. Muse does everything: research,
+  code, builds, verification, improvement. He only states changes he wants.
+- Deliverable to him: **direct installer download links** — nothing else to do.
+- Progress updates include the time. Before any deploy, give working download
+  links for both the active zip/installer and the new one.
+- A settled "no" from him stays settled — never re-raise it as pending.
+
+## 3. History and decisions (do not reverse these without his word)
+
+| Date | Decision |
+|---|---|
+| 25 Nov 2026 | Project started. DAF Browser = PC internet browser, extension-supported, `.exe`, listed on hyperdaf.com. A to Z research done (Chromium fork is the only route with full extension support). |
+| 25 Nov 2026 | Owner cannot pay anything for this project. $0 budget is a hard rule. |
+| 25 Nov 2026 | Distribution: Microsoft Store (MSIX) first, then SignPath free signing. Earning later via HyperDAF marketplace, donations, affiliates — never at launch. |
+| 25 Nov 2026 | Browser template **APPROVED** by the owner (see §6). Design research done: no browser uses DAF's exact combination; copyright/trademark risk LOW for layout, MEDIUM for the name "DAF" (DAF Trucks). Recommended: consider "HyperDAF Browser". Name still undecided. |
+| 25 Nov 2026 | Project **paused** — owner had no money to register the company. |
+| 30 Nov 2026 | **Resumed.** "HyperDAF company hogi." Build now; Store listing only after the company is registered. HyperDAF name is **not registered yet**. |
+| 30 Nov 2026 | **Full ownership to Muse.** Muse researches, decides features/settings, builds, self-checks and improves after every build. Project must not leak — **changed same day:** see open-source decision below. |
+| 30 Nov 2026 | **Open source.** DAF Browser will be built open source. Why: trust (public code can be audited) and it re-opens free `.exe` signing via SignPath (open source is mandatory for it). |
+| 30 Nov 2026 | **Build on GitHub** (no load on Muse's VM). **Coding not started yet** — owner said so; plan first. |
+| 30 Nov 2026 | **Hostinger shared hosting CANNOT build it.** Verified: Unlimited plan = 2 CPU, 3 GB RAM, 50 GB disk, 600,000 inodes; "unlimited" covers websites/mailboxes only; no root; Linux server; heavy loads can get the site suspended. Hostinger is only for the download page + installer file hosting. |
+| 30 Nov 2026 | **Strongest $0 build method found (deep research):** staged GitHub Actions build on pinned `windows-2022` (see §7). No $0 method is fully issue-free. |
+| 30 Nov 2026 | **Corrections to earlier wrong claims:** (1) Hibbiki/chromium-win64 does **NOT** build on GitHub Actions — it builds on the maintainer's own Windows 10 VM. (2) Oracle Always Free was halved on 15 Jun 2026 — safe allowance is now **2 OCPU / 12 GB**, 4/24 only on PAYG (card). (3) Cirrus CI shut down 1 Jun 2026. |
+
+## 4. Current status (1 Dec 2026)
+
+- **Version 0.1.0, Phase 0.** No browser code exists yet. Public GitHub repo
+  **created 1 Dec 2026:** https://github.com/earncontinue/daf-browser-desktop
+  (public, empty at creation). GitHub **connected** — account `earncontinue`,
+  Muse GitHub App installed 1 Dec 2026 with **All repositories** access.
+- **Done:** template approved; APK study of DAF Browser Android v2.25; design
+  uniqueness research; free-signing + earning research; $0 build-method research;
+  this documentation; settings research (`repo/docs/SETTINGS-RESEARCH.md`, 140
+  settings, Chrome 159 / Brave 1.100.58 / Firefox 161); staged build workflow
+  (`.github/workflows/staged-build.yml`, pinned windows-2022, 16 stages max)
+  + `WORKFLOW-NOTES.md` + MPL-2.0 `LICENSE` — all prepared locally, to be pushed.
+- **Not done:** code, first build, installer, Store listing.
+- **Next step:** push the skeleton + workflow to the repo, then run the first
+  trial build of stock Chromium (stage 1) to measure the real build time and
+  verify the artifact-storage question.
+
+## 5. Where everything lives
+
+- This documentation: `~/workspace/daf-browser/docs/`
+  (`PROJECT-HANDOVER.md`, `PRODUCT-README.md`, `PRIVACY-POLICY.md`)
+- Research reports: `~/workspace/research_notes/`
+  - `daf-browser-a-to-z-research-20261125-1634/report.md` — engine choice, extensions, installer, effort
+  - `daf-browser-free-signing-earning-20261125-1649/report.md` — free signing + earning
+  - `daf-browser-design-uniqueness-20261125-20261125-1800/report.md` — copyright/trademark research
+  - `daf-browser-apk-desktop/` — study of the owner's Android app DAF Browser 2.25 (APK notes, real dashboard HTML, real logo)
+  - `daf-browser-free-build-method-20261130-0702/report.md` — strongest $0 build method
+- Approved template (web artifact): `daf-browser-template`
+- Design research page (web artifact): `daf-browser-design-research`
+- Free build method page (web artifact): `daf-browser-free-build-method`
+- Real logo (APK): folded-ribbon letter D, green left fold, orange right curve,
+  on a white circle — file `~/workspace/research_notes/daf-browser-apk-desktop/apk-logo.png`
+  (also `~/workspace/daf-browser-assets/` has a generated logo — do not use it;
+  the APK logo is the real one)
+- Owner memory: `~/MEMORY.md` (section "DAF Browser")
+
+## 6. Product spec — the approved template (build exactly this)
+
+- **Brand:** folded-ribbon D logo; green `#69b400` / `#4e8f00`, soft green
+  `#eef7dd`, teal `#0a7d6e`; fonts Manrope (body) + Sora (headings); light mode
+  is the **default** (dark stays a choice).
+- **Homepage = DAF Dashboard (default):** header → pill search bar with green Go
+  button → live clock + weather strip → 4 stat cards with sparklines (Trackers
+  blocked, Ads blocked, Data saved, Time saved) → Shortcuts — Quick Grid
+  (full width; default tiles Google, YouTube, Wikipedia, DuckDuckGo, Gmail,
+  Facebook, WhatsApp, GitHub; up to 11 tiles + Add tile) → DAF Guard card →
+  **DAF Urdu, special design, centered** → Quick Tools + Library in one centered
+  row below DAF Urdu. Cards and stats are draggable to rearrange; layout is saved.
+  **Removed from dashboard:** Continue Browsing and Downloads cards (their pages
+  open via Settings/menu). **No "DAF Browser" text/icon at top-left** — the first
+  tab comes directly. Search bar below the address bar: professional, round,
+  with a professional Search button.
+- **DAF Guard** (renamed from "Privacy Shield" for trademark safety): native
+  ad/tracker blocking with blocked count; IP / Location / Time Zone toggles
+  (Location default OFF). Do not copy Brave's "Shields" name or lion icon.
+- **DAF Urdu:** built-in Urdu tool + **phonetic keyboard, on/off from Settings,
+  default ON**. ON shows an on-screen QWERTY phonetic keyboard (a=ا, b=ب, s=س,
+  q=ق; Shift for آ, ص, ڈ, ٹ) in the dashboard box and toolbar popup. OFF restores
+  the old Roman Urdu → Space conversion method.
+- **Bundled extensions (v1.0):** DAF Urdu + Full Page Fetch, pre-bundled.
+  Chrome Web Store is the primary install route for other extensions.
+- **Screens (from the APK, as desktop views):** Settings, Extensions, History,
+  Downloads, Bookmarks, Profile, About (2.25 / com.dafbrowser.app), Debug Log,
+  Privacy Policy, Private Window.
+- **Settings groups include:** Homepage (DAF Dashboard default), Urdu Phonetic
+  Keyboard (ON/OFF), Theme (Light default), History and downloads (Open History /
+  Open Downloads buttons).
+- **Rules:** professional icons only; only professional short English inside the
+  browser; do not copy any brand's design, icons, copy, or name.
+
+## 7. Build plan (the $0 method)
+
+- **Repo:** public GitHub repo (public = free unlimited Actions minutes).
+  Do not vendor the Chromium source in the repo.
+- **Method:** staged GitHub Actions build, copying the
+  `ungoogled-software/ungoogled-chromium-windows` pattern (16 sequential stages)
+  — **copy its build pattern only, never its patches** (ungoogled strips Chrome
+  Web Store access; DAF needs the opposite: plain Chromium + own branding, like
+  Hibbiki, with Google API keys for Sync).
+- **Runner: pin `windows-2022` everywhere. Never `windows-latest`** (now Windows
+  Server 2025: D: drive removed, only ~33 GB free on C:; windows-2022 has
+  C: ~77–93 GB free + D: ~147 GB free; only 14 GB is guaranteed — re-measure
+  with `Get-PSDrive` on the first run).
+- **Limits:** 4 vCPU / 16 GB RAM per job; 6 hours per job (self-hosted: 5 days);
+  cache 10 GB/repo (useless for sccache — do not plan on it); artifact storage
+  is ambiguous for public repos (500 MB in the table vs "free for public
+  repositories" — verify on the first trial run; delete the previous stage
+  artifact, retention 1–4 days).
+- **How a stage works:** download previous `build-artifact` (~15 GB),
+  run `python build.py --ci -j 2` (only 2 parallel jobs — linking on 16 GB RAM
+  is the bottleneck); exit 124 (timeout) → zip `build/src` and upload as the
+  next stage's artifact; exit 0 → upload final packages. Expect **15–35 hours
+  wall per clean x64 release**, up to 16 stages. Trigger on tag push only,
+  never per commit. Do x64 first; x86/ARM only after x64 is green.
+- **Source:** `fetch chromium --no-history` or source tarball + pruning list.
+  Never a full-history clone.
+- **Slim GN args:** `is_debug=false`, `is_component_build=false`,
+  `symbol_level=0`, `blink_symbol_level=0`, `v8_symbol_level=0`,
+  `chrome_pgo_phase=0`, `proprietary_codecs=true`, `ffmpeg_branding="Chrome"`,
+  `target_cpu="x64"`, `target_os="win"`, `dcheck_always_on=false`,
+  `enable_nacl=false`. Build only `chrome`, `chromedriver`, `mini_installer`.
+- **Packaging:** `mini_installer` target produces `mini_installer.exe` (ship it,
+  optionally re-wrapped with Inno Setup for a branded installer UI). MSIX via
+  `makeappx.exe` + `AppxManifest.xml` in a short separate job. Ship MSIX
+  **unsigned for Store submission** (Partner Center re-signs it free); for
+  sideloading, a self-signed variant (users must import the test cert).
+  Windows will not install an unsigned MSIX at all.
+- **Signing the `.exe`:** SignPath Foundation, free for qualifying open-source
+  projects (OSI-approved licence, public repo, released + maintained).
+- **Installer size (estimate):** `.exe` ~120–170 MB, MSIX ~100–200 MB.
+  Exact size only after the first build.
+- **System target:** Windows 11/10 64-bit; 4 GB RAM minimum / 8 GB recommended;
+  ~500 MB disk.
+- **Backups:** #2 ship-now = rebrand official Chromium snapshots (<1 day, keeps
+  full Web Store MV3 support, but is not a fork — say so plainly). #3 experiment
+  = Oracle Ampere A1 as a self-hosted runner cross-compiling Windows x64 from
+  ARM Linux (documented in principle, no public project found doing it; safe
+  free allowance 2 OCPU/12 GB; test once, adopt only if it works).
+- **Dead ends — do not use:** building natively on the 8 GB laptop/VM (link OOM);
+  Hostinger shared hosting; GitLab Free (400 min/mo); AppVeyor (60 min/job);
+  Azure hosted (2 vCPU/7 GB); SourceHut (paid, no Windows); Codeberg (Linux only);
+  1 GB free VMs; CEF/WebView2/Electron (no full Web Store extension support).
+
+## 8. How to finish it (phases)
+
+1. **Phase 0 — Feasibility:** public repo + staged workflow + first trial build
+   of stock Chromium (no branding yet). Prove the pipeline works.
+2. **Phase 1 — Branding + homepage:** name (decide: DAF Browser vs HyperDAF
+   Browser, after trademark check), APK logo, green/teal theme, approved
+   DAF Dashboard as new-tab page, DAF Urdu + Full Page Fetch bundled.
+3. **Phase 2 — Features:** DAF Guard native blocking, privacy settings, tabs,
+   phonetic keyboard, Settings screens. Each build self-verified (see §9).
+4. **Phase 3 — Packaging:** `.exe` (Inno Setup) + MSIX, auto-update via GitHub
+   Releases, SignPath signing. Deliver installer download links to the owner.
+5. **Phase 4 — Release:** Windows testing; Store listing **only after HyperDAF
+   is registered as a company** and a Company developer account exists;
+   trademark clearance/filing for the chosen name before listing.
+
+## 9. Self-improvement loop — mandatory after EVERY release
+
+After every build/release, Muse must do all of this before the next build:
+
+1. **Verify on the real thing.** Check the real built installer/browser on a
+   real Windows run — never trust the build log alone. Record what worked and
+   what broke, with version numbers and time.
+2. **Fix the root cause, not the symptom.** Trace each failure to its own file
+   and fix the code there permanently. No jugaad, no bypass, no override, no
+   patch files, no duplicate files.
+3. **Update this file and the product docs** with the new version, new status,
+   new numbers (build time, installer size, issues found/fixed).
+4. **Compare with Chrome, Brave and Firefox.** Read their latest release notes
+   and feature lists. List what they have that DAF does not.
+5. **Research the missing features** (how each feature works, what it needs)
+   and add the ones that fit DAF — natively, in DAF's own code and design.
+   Never copy their code, icons, copy, or branding.
+6. **Measure speed** (see §11) and record the numbers. If a release got slower,
+   find why and fix it before shipping.
+7. **Changelog + version bump** for every release. Test first, then deploy;
+   give the owner active + new installer links before any deploy.
+
+## 10. Browser improvement loop — how DAF catches up with the big browsers
+
+- After each release, research what Chrome, Brave and Firefox shipped recently:
+  their release notes, blogs, and feature pages. Pick features that fit DAF's
+  promise (privacy, speed, Urdu support, clean dashboard).
+- For each candidate feature: research how it works, decide the DAF way to build
+  it (native C++ where it belongs, extension where an extension belongs — never
+  theme code in a plugin or plugin code in a theme, and here: never fake a
+  feature with a shortcut that breaks later).
+- Implement, test on a real Windows run, measure speed impact, ship in the next
+  version. Keep a "Features researched / added / rejected" list in the changelog.
+- Priority order: (1) privacy + security, (2) speed, (3) daily-use features
+  (tabs, downloads, passwords, sync), (4) nice-to-have.
+
+## 11. Performance rules — fast, never slow
+
+- DAF Browser must be **fast**: fast startup, fast pages, low memory. Never a
+  slow, heavy browser. This is a standing owner order.
+- Keep the build slim (slim GN args in §7). Keep the dashboard light (lazy-load
+  below the fold; no heavy work at startup). DAF Guard must be native blocking —
+  never a heavy extension doing the blocking.
+- No feature ships if it measurably slows startup or page load. Measure every
+  release: cold startup time, memory at 10 tabs, Speedometer/JetStream score —
+  and compare against Chrome and Brave on the same machine. Record the numbers
+  in the changelog.
+- Note: `chrome_pgo_phase=0` (no PGO) makes the first releases slightly slower
+  than official Chrome. When the pipeline is stable, evaluate turning PGO on.
+
+## 12. Store requirements (for listing day)
+
+Microsoft Store needs: a registered company + Company developer account (free),
+privacy policy URL (use `PRIVACY-POLICY.md`, hosted on hyperdaf.com), app
+description, screenshots, logo, age rating. Browsers are allowed if Chromium is
+within 2 major versions of current. Chrome Web Store (for extensions) needs its
+own listing + privacy policy. Keep all store documents in this `docs/` folder.
+
+## 13. Open decisions (ask the owner, one at a time)
+
+- Browser product name: "DAF Browser" (MEDIUM trademark risk) vs
+  "HyperDAF Browser" (safer). Not decided.
+- Licence: MPL-2.0 recommended (see §1). Confirm with the owner.
+- Google API keys for Sync (needed for sign-in/sync to work; without them the
+  Web Store still works, Sync does not). Owner's Google Cloud decision needed
+  later — not for the first build.
+- Second-domain install check: owner will name the domain later.
