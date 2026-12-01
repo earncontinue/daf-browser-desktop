@@ -66,7 +66,7 @@ You can also download the latest installer from the website at any time.
 
 DAF Browser is open source. You can build it yourself:
 
-1. Clone the repository (link added after the first public release).
+1. Clone the repository: `git clone https://github.com/earncontinue/daf-browser-desktop.git`
 2. Follow the staged GitHub Actions build (pinned `windows-2022` runner,
    slim release settings). A full clean build takes about 15–35 hours on
    free GitHub runners, split into stages of 6 hours or less.

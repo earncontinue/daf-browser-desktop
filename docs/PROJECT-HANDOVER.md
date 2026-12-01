@@ -7,7 +7,7 @@ is at, where everything lives, and how to finish it. Keep this file updated afte
 every release.
 
 **Last updated:** 1 December 2026
-**Current version:** 0.1.0 — Phase 0. Public repo created; skeleton + staged build workflow prepared; no browser code yet, no build run yet.
+**Current version:** 0.1.0 — Phase 0. Public repo created; skeleton + staged build workflow pushed to GitHub; no browser code yet, no build run yet.
 **Repository:** https://github.com/earncontinue/daf-browser-desktop (public, MPL-2.0). The older `earncontinue/daf-browser` repo (12 Nov 2026) is the separate Android Chromium fork — do not confuse the two.
 **Owner:** Hayat (hyperdaf.com). The browser will belong to the future company
 HyperDAF (not registered yet as of 30 Nov 2026).
@@ -72,11 +72,22 @@ and native ad/tracker blocking.
   this documentation; settings research (`repo/docs/SETTINGS-RESEARCH.md`, 140
   settings, Chrome 159 / Brave 1.100.58 / Firefox 161); staged build workflow
   (`.github/workflows/staged-build.yml`, pinned windows-2022, 16 stages max)
-  + `WORKFLOW-NOTES.md` + MPL-2.0 `LICENSE` — all prepared locally, to be pushed.
+  + `WORKFLOW-NOTES.md` + MPL-2.0 `LICENSE` — all prepared locally and pushed.
+- **Skeleton pushed 1 Dec 2026, 19:59 PKT:** all 9 files on `main` (10 commits
+  including the empty initial README commit `d5f4a31`); latest commit `9c47aed`
+  (WORKFLOW-NOTES.md). Files: README.md, .gitignore, LICENSE (MPL-2.0),
+  docs/PROJECT-HANDOVER.md, docs/PRODUCT-README.md, docs/PRIVACY-POLICY.md,
+  docs/SETTINGS-RESEARCH.md, .github/workflows/staged-build.yml,
+  .github/workflows/WORKFLOW-NOTES.md. Verified via MCP reads: README content
+  matches local; staged-build.yml byte-exact (304 lines, 13,515 bytes).
+  Upload went through the GitHub web UI (device browser) because the MCP
+  `push_files` call returned 403 twice earlier that evening; the Meta Muse AI
+  App now shows "Read and write access to code, issues, and pull requests"
+  (installation 187893940, All repositories), so MCP writes may work again —
+  retry once before falling back to the web UI.
 - **Not done:** code, first build, installer, Store listing.
-- **Next step:** push the skeleton + workflow to the repo, then run the first
-  trial build of stock Chromium (stage 1) to measure the real build time and
-  verify the artifact-storage question.
+- **Next step:** run the first trial build of stock Chromium (stage 1) to
+  measure the real build time and verify the artifact-storage question.
 
 ## 5. Where everything lives
 
