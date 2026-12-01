@@ -1,0 +1,303 @@
+# DAF Browser — staged Windows Chromium release build
+#
+# What this is
+# -----------
+# A staged GitHub Actions build of a plain Chromium fork for Windows x64,
+# copying ONLY the build *pattern* of ungoogled-chromium-windows
+# (16 sequential stages, checkpoint/resume via a ~15 GB stage artifact,
+# `python build` time-boxed per job). It does NOT copy ungoogled's patches:
+# ungoogled deliberately strips Google services, including Chrome Web Store
+# access. DAF needs the opposite — plain Chromium + DAF's own branding
+# patches (like Hibbiki), so full Chrome Web Store MV3 extension support
+# stays intact.
+#
+# Why stages: a clean Chromium build takes ~15-35 hours on a 4 vCPU
+# GitHub-hosted runner, but one job is capped at 6 hours. Each stage
+# compiles until its time budget runs out (exit 124), then uploads the
+# whole build tree as a stage artifact; the next stage resumes from it.
+# When a stage exits 0, the installer is uploaded instead and the chain
+# stops.
+#
+# Runner: pinned `windows-2022` everywhere. NEVER `windows-latest`
+# (now Windows Server 2025: the D: drive is gone, only ~33 GB free on
+# C:). windows-2022 still has a large D: drive (~147 GB free, only 14 GB
+# guaranteed — the first step of every run prints the real numbers).
+# The checkout and all build output live on D:, never on C:.
+#
+# No secrets, no API keys, no hardcoded credentials anywhere in this file.
+# The only token used is the built-in ${{ secrets.GITHUB_TOKEN }}.
+
+name: DAF Browser — staged Windows build
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Stage number to run (1 = fresh start, 2-16 = resume)'
+        required: true
+        default: 1
+        type: number
+      resume_run_id:
+        description: 'Run ID of the previous stage whose build-artifact to resume from (empty = fresh start)'
+        required: false
+        default: ''
+        type: string
+      chromium_version:
+        description: 'Chromium version tag to build (e.g. 147.0.7727.101)'
+        required: false
+        default: '147.0.7727.101'
+        type: string
+      compile_timeout_seconds:
+        description: 'Compile time budget per stage in seconds (must leave room for fetch, zip and upload inside the 6-hour job cap)'
+        required: false
+        default: 16200
+        type: number
+  push:
+    tags:
+      - 'v*'
+
+# Only one build chain at a time: a second chain would fight over the
+# single build-artifact and the artifact-storage quota.
+concurrency:
+  group: daf-staged-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write # needed to delete the previous stage artifact and to dispatch the next stage
+
+jobs:
+  build-stage:
+    name: Stage ${{ inputs.stage || 1 }} (Windows x64)
+    runs-on: windows-2022
+    # 350 minutes: under the 6-hour hosted cap, with margin for artifact upload.
+    timeout-minutes: 350
+    env:
+      STAGE_NUMBER: ${{ inputs.stage || 1 }}
+      RESUME_RUN_ID: ${{ inputs.resume_run_id || '' }}
+      CHROMIUM_VERSION: ${{ inputs.chromium_version || '147.0.7727.101' }}
+      COMPILE_TIMEOUT_SECONDS: ${{ inputs.compile_timeout_seconds || 16200 }}
+      DAF_ROOT: D:\daf-browser
+      BUILD_DIR: D:\daf-browser\build
+      # Slim release GN args (see research report §1.5). No PGO
+      # (chrome_pgo_phase=0): the first releases are slightly slower than
+      # official Chrome; evaluate PGO once the pipeline is stable.
+      GN_ARGS: 'is_debug=false is_component_build=false symbol_level=0 blink_symbol_level=0 v8_symbol_level=0 chrome_pgo_phase=0 proprietary_codecs=true ffmpeg_branding="Chrome" target_cpu="x64" target_os="win" dcheck_always_on=false enable_nacl=false'
+
+    steps:
+      # 1. Measure the runner first. Only 14 GB free is guaranteed; the
+      # build needs ~100 GB. If D: is small on a future image, this is
+      # where it shows up in the log.
+      - name: Show runner disk and memory
+        shell: pwsh
+        run: |
+          Get-PSDrive C, D | Format-Table Name, Used, Free -AutoSize
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host ("Total visible memory: {0:N0} MB" -f ($os.TotalVisibleMemorySize / 1KB))
+          Write-Host "Stage: $env:STAGE_NUMBER | Chromium: $env:CHROMIUM_VERSION | Resume run: $env:RESUME_RUN_ID"
+
+      # 2. The DAF repo itself (branding, patches, docs). Small checkout —
+      # the Chromium source is never vendored in this repo.
+      - name: Check out DAF repo
+        uses: actions/checkout@v4
+        with:
+          path: daf-repo
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      # 3. depot_tools provides fetch, gclient, gn and autoninja.
+      - name: Install depot_tools
+        shell: pwsh
+        run: |
+          if (-not (Test-Path D:\depot_tools)) {
+            git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git D:\depot_tools
+          }
+          Add-Content $env:GITHUB_PATH 'D:\depot_tools'
+
+      # 4. Windows SDK 10.0.28000.0, same install as ungoogled's prepare
+      # action (Microsoft download server, DesktopCPP + debuggers + UWP
+      # CPP + signing tools). Skipped when already present.
+      - name: Install Windows SDK 10.0.28000.0
+        shell: pwsh
+        run: |
+          if (Test-Path 'C:\Program Files (x86)\Windows Kits\10\Include\10.0.28000.0') {
+            Write-Host 'SDK 10.0.28000.0 already installed.'
+            exit 0
+          }
+          $installer = "$env:TEMP\winsdksetup.exe"
+          Invoke-WebRequest -Uri 'https://download.microsoft.com/download/38ab8f6d-3676-4860-ae84-3361308b9d7f/KIT_BUNDLE_WINDOWSSDK_MEDIACREATION/winsdksetup.exe' -OutFile $installer
+          $features = '/features OptionId.DesktopCPPx64 OptionId.DesktopCPPx86 OptionId.DesktopCPPArm64 OptionId.WindowsDesktopDebuggers OptionId.UWPCPP OptionId.SigningTools /q /norestart /ceip off'
+          $proc = Start-Process -FilePath $installer -ArgumentList $features -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "winsdksetup.exe failed with code $($proc.ExitCode)" }
+          if (-not (Test-Path 'C:\Program Files (x86)\Windows Kits\10\Include\10.0.28000.0')) {
+            throw 'SDK 10.0.28000.0 not found after install.'
+          }
+
+      # 5a. Resume: download the previous stage's build-artifact
+      # (a zip of build/src) and extract it onto D:.
+      - name: Restore previous stage artifact
+        if: env.RESUME_RUN_ID != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifact
+          path: D:\daf-browser
+          run-id: ${{ env.RESUME_RUN_ID }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract previous stage artifact
+        if: env.RESUME_RUN_ID != ''
+        shell: pwsh
+        run: |
+          7z x D:\daf-browser\build-artifact.zip -oD:\daf-browser\build -y
+          if (-not (Test-Path D:\daf-browser\build\src)) { throw 'Restored tree has no build/src — wrong artifact or corrupt download.' }
+
+      # 5b. Fresh start: fetch Chromium with no history (~1-2 GB download,
+      # ~20-35 GB unpacked after pruning). Never a full-history clone.
+      - name: Fetch Chromium source (fresh start only)
+        if: env.RESUME_RUN_ID == ''
+        shell: bash
+        run: |
+          mkdir -p /d/daf-browser/build
+          cd /d/daf-browser/build
+          fetch chromium --no-history
+          cd src
+          # Pin to the requested release tag, then sync the submodules to it.
+          # VERIFY on the first trial run: the tag fetch is the least-tested
+          # step in this workflow (see WORKFLOW-NOTES.md).
+          git fetch --no-history --depth 1 origin "tag" "$CHROMIUM_VERSION"
+          git checkout "tags/$CHROMIUM_VERSION"
+          gclient sync --no-history -D
+
+      # 6. DAF branding patches. Phase 0 trial builds STOCK Chromium
+      # (no patches yet) to prove the pipeline; patches go in
+      # daf-patches/ and are applied here from Phase 1 on.
+      - name: Apply DAF patches (none yet — Phase 0 stock build)
+        shell: bash
+        run: |
+          if [ -d "$GITHUB_WORKSPACE/daf-repo/daf-patches" ] && [ -n "$(ls -A "$GITHUB_WORKSPACE/daf-repo/daf-patches" 2>/dev/null)" ]; then
+            echo "Applying DAF patches..."
+            cd /d/daf-browser/build/src
+            for p in "$GITHUB_WORKSPACE"/daf-repo/daf-patches/*.patch; do
+              echo "Applying $p"
+              git apply "$p"
+            done
+          else
+            echo "Phase 0 trial: no DAF patches yet — building stock Chromium."
+          fi
+
+      # 7. Generate the build files with the slim GN args.
+      - name: Generate build files (gn gen)
+        shell: bash
+        run: |
+          cd /d/daf-browser/build/src
+          gn gen out/Default --args="$GN_ARGS"
+
+      # 8. Compile, time-boxed. Only 2 parallel jobs (-j 2): linking on
+      # 16 GB RAM is the bottleneck. Exit codes: 0 = finished,
+      # 124 = time budget used up (resume next stage), anything else =
+      # a real build error. The step itself always exits 0 so the
+      # result-handling steps below can run.
+      - name: Compile (time-boxed)
+        shell: bash
+        run: |
+          cd /d/daf-browser/build/src
+          timeout "$COMPILE_TIMEOUT_SECONDS" autoninja -C out/Default -j 2 chrome chromedriver mini_installer || BUILD_EXIT=$?
+          BUILD_EXIT=${BUILD_EXIT:-0}
+          echo "BUILD_EXIT=${BUILD_EXIT}" >> "$GITHUB_ENV"
+          echo "Build exit code: ${BUILD_EXIT} (0 = finished, 124 = timed out, other = real error)"
+
+      # 9a. Timed out: delete the previous stage artifact first (keeps the
+      # artifact-storage quota down), zip the whole build tree and upload
+      # it as the next stage's resume point.
+      - name: Delete previous stage artifact
+        if: env.BUILD_EXIT == '124'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.name=="build-artifact") | .id'); do
+            echo "Deleting old build-artifact $id"
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+          done
+
+      - name: Zip build tree for the next stage
+        if: env.BUILD_EXIT == '124'
+        shell: pwsh
+        run: |
+          cd D:\daf-browser\build
+          7z a -tzip D:\daf-browser\build-artifact.zip src -mx=3
+
+      - name: Upload stage artifact
+        if: env.BUILD_EXIT == '124'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifact
+          path: D:\daf-browser\build-artifact.zip
+          retention-days: 4
+          compression-level: 0
+          if-no-files-found: error
+
+      # 9b. Finished: upload the installer and the built binaries.
+      - name: Upload finished installer
+        if: env.BUILD_EXIT == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daf-browser-installer
+          path: |
+            D:\daf-browser\build\src\out\Default\mini_installer.exe
+            D:\daf-browser\build\src\out\Default\chrome.exe
+            D:\daf-browser\build\src\out\Default\chromedriver.exe
+          retention-days: 30
+          if-no-files-found: error
+
+      # 9c. Real build error: fail loudly with the compiler's exit code.
+      - name: Fail on real build error
+        if: env.BUILD_EXIT != '0' && env.BUILD_EXIT != '124'
+        shell: bash
+        run: |
+          echo "::error::Build failed with exit code ${BUILD_EXIT} — not a timeout. Fix the error, do not just re-run the stage."
+          exit "${BUILD_EXIT}"
+
+      # 10. Chain the next stage automatically (timeout only). A
+      # workflow_dispatch triggered by GITHUB_TOKEN does start a new run
+      # (it is exempt from the no-cascade rule) — verify on the first run.
+      - name: Dispatch next stage
+        if: env.BUILD_EXIT == '124'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          STAGE=$((STAGE_NUMBER + 1))
+          if [ "$STAGE" -gt 16 ]; then
+            echo "::error::Chain exhausted after 16 stages without finishing. Inspect the last stage log before re-running."
+            exit 1
+          fi
+          echo "Stage $STAGE_NUMBER timed out — dispatching stage $STAGE, resuming from run ${{ github.run_id }}."
+          gh workflow run staged-build.yml \
+            -f stage="$STAGE" \
+            -f resume_run_id="${{ github.run_id }}" \
+            -f chromium_version="$CHROMIUM_VERSION" \
+            -f compile_timeout_seconds="$COMPILE_TIMEOUT_SECONDS"
+
+      # 11. Always leave a readable summary on the run page.
+      - name: Write run summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## DAF Browser staged build — stage $STAGE_NUMBER"
+            echo ""
+            echo "- Chromium version: $CHROMIUM_VERSION"
+            echo "- Build exit code: ${BUILD_EXIT:-unknown} (0 = finished, 124 = timed out, other = error)"
+            if [ "${BUILD_EXIT}" = "0" ]; then
+              echo "- Result: **finished** — installer uploaded as artifact \`daf-browser-installer\`."
+            elif [ "${BUILD_EXIT}" = "124" ]; then
+              echo "- Result: **timed out** — build tree uploaded as \`build-artifact\`, next stage dispatched."
+            else
+              echo "- Result: **build error** — see the Compile step log."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
