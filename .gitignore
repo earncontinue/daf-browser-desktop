@@ -1,0 +1,42 @@
+# DAF Browser — files that must never be committed
+# Chromium source and build output (fetched at build time, never vendored)
+src/
+out/
+build/
+*.zip
+*.7z
+
+# depot_tools and toolchain
+depot_tools/
+win_toolchain/
+
+# Build caches and intermediates
+*.obj
+*.pdb
+*.lib
+*.exp
+*.ilk
+*.ncb
+*.sdf
+*.suo
+*.user
+.vs/
+ipch/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Secrets — never commit these, ever
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.crt
+.env
+**/secrets/**
