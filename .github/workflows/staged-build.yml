@@ -162,12 +162,14 @@ jobs:
         run: |
           mkdir -p /d/daf-browser/build
           cd /d/daf-browser/build
-          fetch chromium --no-history
+          fetch --no-history chromium
           cd src
           # Pin to the requested release tag, then sync the submodules to it.
-          # VERIFY on the first trial run: the tag fetch is the least-tested
-          # step in this workflow (see WORKFLOW-NOTES.md).
-          git fetch --no-history --depth 1 origin "tag" "$CHROMIUM_VERSION"
+          # Fixed 1 Dec 2026: fetch.py only parses options BEFORE the config
+          # name (`fetch chromium --no-history` fails with "Got bad arguments"
+          # — see fetch.py handle_args), and `git fetch` has no --no-history
+          # flag at all, so the tag fetch drops it.
+          git fetch --depth 1 origin tag "$CHROMIUM_VERSION"
           git checkout "tags/$CHROMIUM_VERSION"
           gclient sync --no-history -D
 
