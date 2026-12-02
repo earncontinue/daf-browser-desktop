@@ -76,6 +76,16 @@ Check these on the first run and record the answers in the changelog:
    (`git fetch` has no such flag) → `git fetch --depth 1 origin tag
    "$CHROMIUM_VERSION"`. Re-dispatched as run #2. If the tag step fails
    again, check that the version string matches a real Chromium tag.
+5. **Windows toolchain download (401).** Run #2 (1 Dec 2026, 21:00 PKT)
+   FAILED at `fetch --no-history chromium` after 10m 41s — not the fetch
+   flag, but its `vs_toolchain` hook: `401 Anonymous caller does not have
+   storage.objects.list access to the chrome-wintoolchain GCS bucket`, so no
+   downloadable toolchain. Fixed 2 Dec 2026: job-level
+   `DEPOT_TOOLS_WIN_TOOLCHAIN: "0"` — use the runner's preinstalled
+   Visual Studio 2022, as Chromium's windows_build_instructions.md
+   prescribes. If the next run still cannot find VS, set `vs2022_install`
+   to the runner's VS path. (Authenticating to GCS with a service-account
+   key is NOT the fix — it would need a Google Cloud account and a secret.)
 6. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
    dispatched automatically. `gh workflow run` from `GITHUB_TOKEN` is
    supposed to trigger a new run (exempt from the no-cascade rule) —
