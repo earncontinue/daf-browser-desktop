@@ -106,9 +106,24 @@ and native ad/tracker blocking.
   windows_build_instructions.md prescribes. Re-dispatched as run #3 (see
   memory note 2 Dec 2026). No MCP workflow-run read tool exists — check
   status via the GitHub Actions web page.
+- **Run #3 FAILED 2 Dec 2026, ~16:41 PKT (5h 34m 2s):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/46822167594
+  (commit 49b2956). Compile ran its full 4h 30m time box and timed out as
+  designed (BUILD_EXIT 124), but "Zip build tree for the next stage" failed
+  (17m 23s, exit 1): 7-Zip read 1,193,079 files into a 31 GiB archive, then
+  exited 1 on 20 unreadable files — broken symlinks, mostly
+  `\third_party\chromium-bidi\node_modules\.bin` (eslint, prettier, tsc, …).
+  7-Zip exits 1 on warnings even when the archive is complete, so no
+  artifact was uploaded and stage 2 never dispatched. (The run summary's
+  "tree uploaded, next stage dispatched" line was stale — it is now gated
+  on the zip actually succeeding.) Fixed 2 Dec 2026, 19:06 PKT: the zip
+  step records ZIP_EXIT and treats 0 and 1 as success when the archive
+  exists (fails only on >= 2 or a missing archive). Re-dispatched as run
+  #4. Note: the real tree is 31 GiB, not ~15 GB — the artifact-storage
+  question is still open until an upload succeeds.
 - **Not done:** code, first build, installer, Store listing.
-- **Next step:** monitor run #3; when it times out cleanly, confirm stage 2
-  auto-dispatched and the build-artifact uploaded (~15 GB — the unresolved
+- **Next step:** monitor run #4; when it times out cleanly, confirm stage 2
+  auto-dispatched and the build-artifact uploaded (31 GiB — the unresolved
   artifact-storage question gets its answer here).
 
 ## 5. Where everything lives
