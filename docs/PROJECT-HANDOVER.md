@@ -94,11 +94,20 @@ and native ad/tracker blocking.
   (verified in fetch.py `handle_args` source). Fixed the same evening:
   `fetch --no-history chromium`, plus the tag line dropped the invalid
   `git fetch --no-history` (`git fetch` has no such flag). D: had 147 GiB
-  free and 16,379 MB RAM — disk/RAM were not the problem. Re-dispatched
-  as run #2 (see memory note 1 Dec 2026). No MCP workflow-run read tool
-  exists — check status via the GitHub Actions web page.
+  free and 16,379 MB RAM — disk/RAM were not the problem.
+- **Run #2 FAILED 1 Dec 2026, ~21:44 PKT (15m 18s):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/46685975179
+  (commit 0f803d4). Fetch step ran 10m 41s, then its `vs_toolchain` hook
+  failed: `401 Anonymous caller does not have storage.objects.list access
+  to the chrome-wintoolchain GCS bucket` — Google's toolchain download
+  denies anonymous access, so no toolchain could be fetched (exit code 2).
+  Fixed 2 Dec 2026: job-level `DEPOT_TOOLS_WIN_TOOLCHAIN: "0"` — use the
+  runner's preinstalled Visual Studio 2022, as Chromium's own
+  windows_build_instructions.md prescribes. Re-dispatched as run #3 (see
+  memory note 2 Dec 2026). No MCP workflow-run read tool exists — check
+  status via the GitHub Actions web page.
 - **Not done:** code, first build, installer, Store listing.
-- **Next step:** monitor run #2; when it times out cleanly, confirm stage 2
+- **Next step:** monitor run #3; when it times out cleanly, confirm stage 2
   auto-dispatched and the build-artifact uploaded (~15 GB — the unresolved
   artifact-storage question gets its answer here).
 
