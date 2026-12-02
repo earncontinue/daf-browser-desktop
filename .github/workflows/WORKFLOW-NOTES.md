@@ -86,11 +86,26 @@ Check these on the first run and record the answers in the changelog:
    prescribes. If the next run still cannot find VS, set `vs2022_install`
    to the runner's VS path. (Authenticating to GCS with a service-account
    key is NOT the fix — it would need a Google Cloud account and a secret.)
-6. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
+6. **Stage-artifact zip (7-Zip warnings).** Run #3 (2 Dec 2026, 11:07 PKT)
+   compiled 4h 30m then timed out as designed (BUILD_EXIT 124), but FAILED
+   at "Zip build tree for the next stage" (17m 23s, exit 1): 7-Zip read
+   1,193,079 files into a 31 GiB archive, then exited 1 because 20 files
+   could not be opened — broken symlinks / extensionless entries, mostly
+   `src\third_party\chromium-bidi\node_modules\.bin` (acorn, eslint,
+   prettier, tsc, …) plus a few catapult/dawn/nearby paths. 7-Zip exits 1
+   on warnings even when the archive is complete, so the step now records
+   ZIP_EXIT and treats 0 and 1 as success when the archive exists (fails
+   only on >= 2 or a missing archive); the run summary also branches on
+   ZIP_EXIT instead of claiming an upload that never happened. Note the
+   real size: 31 GiB, not the ~15 GB estimate — the artifact-storage
+   question (item 2) is still unanswered until an upload succeeds. Watch
+   item: the run also showed a "windows-2022 environment is deprecated"
+   warning (not the failure) — re-validate the runner image per release.
+7. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
    dispatched automatically. `gh workflow run` from `GITHUB_TOKEN` is
    supposed to trigger a new run (exempt from the no-cascade rule) —
    verify it actually happens; if not, resume manually (see above).
-7. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
+8. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
    exists in the `daf-browser-installer` artifact and record its size
    (estimate 120–170 MB).
 
