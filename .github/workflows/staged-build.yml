@@ -233,12 +233,20 @@ jobs:
             gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
           done
 
+            # 7-Zip exits 1 on warnings (e.g. unreadable files — broken
+      # symlinks in third_party, run #3) even when the archive is fine.
+      # Treat 0 and 1 as success when the archive exists; fail on >= 2.
       - name: Zip build tree for the next stage
         if: env.BUILD_EXIT == '124'
         shell: pwsh
         run: |
           cd D:\daf-browser\build
           7z a -tzip D:\daf-browser\build-artifact.zip src -mx=3
+          $zipExit = $LASTEXITCODE
+          "ZIP_EXIT=$zipExit" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          if ($zipExit -ge 2) { Write-Error "7-Zip failed with exit code $zipExit"; exit $zipExit }
+          if (-not (Test-Path D:\daf-browser\build-artifact.zip)) { Write-Error "build-artifact.zip was not created"; exit 1 }
+          if ($zipExit -eq 1) { echo "7-Zip finished with warnings (exit 1) — some unreadable files skipped; archive is complete, continuing." }
 
       - name: Upload stage artifact
         if: env.BUILD_EXIT == '124'
@@ -305,7 +313,11 @@ jobs:
             if [ "${BUILD_EXIT}" = "0" ]; then
               echo "- Result: **finished** — installer uploaded as artifact \`daf-browser-installer\`."
             elif [ "${BUILD_EXIT}" = "124" ]; then
-              echo "- Result: **timed out** — build tree uploaded as \`build-artifact\`, next stage dispatched."
+              if [ "${ZIP_EXIT:-unknown}" = "0" ] || [ "${ZIP_EXIT:-unknown}" = "1" ]; then
+                echo "- Result: **timed out** — build tree uploaded as \`build-artifact\`, next stage dispatched."
+              else
+                echo "- Result: **timed out, but the tree zip FAILED (ZIP_EXIT=${ZIP_EXIT:-unknown}) — no artifact, no next stage dispatched.**"
+              fi
             else
               echo "- Result: **build error** — see the Compile step log."
             fi
