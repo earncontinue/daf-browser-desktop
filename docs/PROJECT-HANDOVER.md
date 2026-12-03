@@ -132,10 +132,9 @@ and native ad/tracker blocking.
   (the run summary's "uploaded, dispatched" line was wrong again). Fixed
   3 Dec 2026, 06:34 PKT: the zip step now ends with an explicit `exit 0`.
   Re-dispatched as run #5.
+  - **Run #5 FAILED at dispatch, 3 Dec 2026, 12:27 PKT (5h 25m 36s):**  https://github.com/earncontinue/daf-browser-desktop/actions/runs/47016431809 (commit abbb94a). Compile timed out as designed (4h 30m, exit 124) and the zip fix WORKED — `build-artifact` uploaded (30.9 GB), so the artifact-storage question is ANSWERED: public-repo uploads of this size work. But "Dispatch next stage" failed (exit 1): `gh workflow run` needs a git repo to discover the repository, and the DAF checkout uses `path: daf-repo`, so the default working directory is NOT a git repo ("fatal: not a git repository"). Stage 2 was never dispatched. Fixed 3 Dec 2026, 13:02 PKT: dispatch now passes `-R "${{ github.repository }}"`. Recovery: run #6 dispatched as stage 2 with resume_run_id = run #5 (47016431809) — stage 1 is NOT restarted, the artifact is there.
 - **Not done:** code, first build, installer, Store listing.
-- **Next step:** monitor run #5; when it times out cleanly, confirm stage 2
-  auto-dispatched and the build-artifact uploaded (33.4 GB — the unresolved
-  artifact-storage question gets its answer here).
+- **Next step:** monitor run #6 (stage 2, resuming from run #5's artifact); when it times out cleanly, confirm stage 3 auto-dispatched.
   
 ## 5. Where everything lives
 
