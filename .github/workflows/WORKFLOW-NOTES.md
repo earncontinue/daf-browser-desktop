@@ -107,11 +107,11 @@ Check these on the first run and record the answers in the changelog:
    — GitHub's pwsh handler fails the step when $LASTEXITCODE is non-zero
    at script end, and echo does not reset it. Fixed 3 Dec 2026: the step
    now ends with an explicit `exit 0`.
-8. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
+7. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
    dispatched automatically. `gh workflow run` from `GITHUB_TOKEN` is
    supposed to trigger a new run (exempt from the no-cascade rule) —
    verify it actually happens; if not, resume manually (see above).
-9. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
+8. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
    exists in the `daf-browser-installer` artifact and record its size
    (estimate 120–170 MB).
 
