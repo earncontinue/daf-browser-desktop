@@ -121,10 +121,22 @@ and native ad/tracker blocking.
   exists (fails only on >= 2 or a missing archive). Re-dispatched as run
   #4. Note: the real tree is 31 GiB, not ~15 GB — the artifact-storage
   question is still open until an upload succeeds.
+- **Run #4 FAILED 3 Dec 2026 (03:58 PKT check):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/46906722473
+  (commit ba64162). Compile timed out as designed (4h 30m, exit 124), but
+  "Zip build tree for the next stage" failed AGAIN (12m 50s, exit 1): the
+  zip was created (33.4 GB, 1,195,421 files) and the script printed
+  "archive is complete, continuing", yet the step still exited 1 — GitHub's
+  pwsh handler fails the step when $LASTEXITCODE is non-zero at script end,
+  and echo does not reset it. No artifact uploaded, stage 2 not dispatched
+  (the run summary's "uploaded, dispatched" line was wrong again). Fixed
+  3 Dec 2026, 06:34 PKT: the zip step now ends with an explicit `exit 0`.
+  Re-dispatched as run #5.
 - **Not done:** code, first build, installer, Store listing.
-- **Next step:** monitor run #4; when it times out cleanly, confirm stage 2
-  auto-dispatched and the build-artifact uploaded (31 GiB — the unresolved
+- **Next step:** monitor run #5; when it times out cleanly, confirm stage 2
+  auto-dispatched and the build-artifact uploaded (33.4 GB — the unresolved
   artifact-storage question gets its answer here).
+  
 
 ## 5. Where everything lives
 
