@@ -133,9 +133,22 @@ and native ad/tracker blocking.
   3 Dec 2026, 06:34 PKT: the zip step now ends with an explicit `exit 0`.
   Re-dispatched as run #5.
   - **Run #5 FAILED at dispatch, 3 Dec 2026, 12:27 PKT (5h 25m 36s):**  https://github.com/earncontinue/daf-browser-desktop/actions/runs/47016431809 (commit abbb94a). Compile timed out as designed (4h 30m, exit 124) and the zip fix WORKED — `build-artifact` uploaded (30.9 GB), so the artifact-storage question is ANSWERED: public-repo uploads of this size work. But "Dispatch next stage" failed (exit 1): `gh workflow run` needs a git repo to discover the repository, and the DAF checkout uses `path: daf-repo`, so the default working directory is NOT a git repo ("fatal: not a git repository"). Stage 2 was never dispatched. Fixed 3 Dec 2026, 13:02 PKT: dispatch now passes `-R "${{ github.repository }}"`. Recovery: run #6 dispatched as stage 2 with resume_run_id = run #5 (47016431809) — stage 1 is NOT restarted, the artifact is there.
-- **Not done:** code, first build, installer, Store listing.
-- **Next step:** monitor run #6 (stage 2, resuming from run #5's artifact); when it times out cleanly, confirm stage 3 auto-dispatched.
-  
+- **Run #6 (stage 2) FAILED 3 Dec 2026, ~14:23 PKT (42m 49s):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/47068713307
+    (commit cfdb6d0). Failing step "Generate build files (gn gen)":
+    "python3_bin_reldir.txt not found. need to initialize depot_tools by
+    running gclient or update_depot_tools" — gn never ran. Cause: the
+    fresh-start fetch step initializes depot_tools via gclient sync, but
+    resume stages skip fetch, so the fresh depot_tools clone was never
+    initialized. Compile, zip, upload and stage 3 dispatch all skipped; no
+    artifact, no stage 3. Fixed 3 Dec 2026, 16:01 PKT: "Install depot_tools"
+    now runs update_depot_tools.bat on every stage. Recovery: run #7 as
+    stage 2 again, resuming from run #5's artifact (47016431809) — run #6
+    uploaded nothing, so the resume point is still run #5.
+  - **Not done:** code, first build, installer, Store listing.
+  - **Next step:** monitor run #7 (stage 2, resuming from run #5's artifact);
+    when it times out cleanly, confirm stage 3 auto-dispatched.
+      
 ## 5. Where everything lives
 
 - This documentation: `~/workspace/daf-browser/docs/`
