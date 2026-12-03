@@ -286,6 +286,9 @@ jobs:
       # 10. Chain the next stage automatically (timeout only). A
       # workflow_dispatch triggered by GITHUB_TOKEN does start a new run
       # (it is exempt from the no-cascade rule) — verify on the first run.
+      # -R is required: the DAF repo is checked out at path daf-repo, so
+      # the default working directory is NOT a git repo and gh cannot
+      # discover the repository from it (run #5 failed exactly here).
       - name: Dispatch next stage
         if: env.BUILD_EXIT == '124'
         shell: bash
@@ -299,7 +302,8 @@ jobs:
           fi
           echo "Stage $STAGE_NUMBER timed out — dispatching stage $STAGE, resuming from run ${{ github.run_id }}."
           gh workflow run staged-build.yml \
-            -f stage="$STAGE" \
+            -R "${{ github.repository }}" \
+             -f stage="$STAGE" \
             -f resume_run_id="${{ github.run_id }}" \
             -f chromium_version="$CHROMIUM_VERSION" \
             -f compile_timeout_seconds="$COMPILE_TIMEOUT_SECONDS"
