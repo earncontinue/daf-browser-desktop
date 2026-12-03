@@ -251,11 +251,10 @@ jobs:
           # non-zero at script end (run #4: the echo above ran, yet the
           # step still exited 1) — exit 0 explicitly to clear it.
           exit 0
+
       - name: Upload stage artifact
         if: env.BUILD_EXIT == '124'
         uses: actions/upload-artifact@v4
-        # GitHub's pwsh handler fails the step when $LASTEXITCODE is
-        
         with:
           name: build-artifact
           path: D:\daf-browser\build-artifact.zip
