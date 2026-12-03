@@ -107,11 +107,12 @@ Check these on the first run and record the answers in the changelog:
    — GitHub's pwsh handler fails the step when $LASTEXITCODE is non-zero
    at script end, and echo does not reset it. Fixed 3 Dec 2026: the step
    now ends with an explicit `exit 0`.
-7. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
+   7. **Dispatch step needs -R (not a git repository).** Run #5 (3 Dec 2026, 07:02 PKT) compiled 4h 30m and timed out as designed, and the zip fix WORKED — `build-artifact` uploaded (30.9 GB), so the artifact-storage question (item 2) is ANSWERED: public-repo uploads of this size work. But "Dispatch next stage" failed (exit 1): `gh workflow run` needs a git repo to discover the repository, and the DAF checkout uses `path: daf-repo`, so the default working directory is NOT a git repo ("fatal: not a git repository"). Stage 2 was never dispatched; run #5 left a good artifact with nothing to resume it. Fixed 3 Dec 2026: the dispatch command now passes `-R "${{ github.repository }}"`, so it no longer depends on the working directory. Recovery: dispatch run #6 as stage 2 with resume_run_id = run #5 (47016431809) — do NOT restart stage 1, the artifact is there.
+8. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
    dispatched automatically. `gh workflow run` from `GITHUB_TOKEN` is
    supposed to trigger a new run (exempt from the no-cascade rule) —
    verify it actually happens; if not, resume manually (see above).
-8. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
+9. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
    exists in the `daf-browser-installer` artifact and record its size
    (estimate 120–170 MB).
 
