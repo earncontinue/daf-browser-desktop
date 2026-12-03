@@ -101,11 +101,17 @@ Check these on the first run and record the answers in the changelog:
    question (item 2) is still unanswered until an upload succeeds. Watch
    item: the run also showed a "windows-2022 environment is deprecated"
    warning (not the failure) — re-validate the runner image per release.
-7. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
+   Run #4 (2 Dec 2026, 19:47 PKT) failed at the SAME step (12m 50s, exit
+   1): the zip was created (33.4 GB, 1,195,421 files) and the script even
+   printed "archive is complete, continuing", but the step still exited 1
+   — GitHub's pwsh handler fails the step when $LASTEXITCODE is non-zero
+   at script end, and echo does not reset it. Fixed 3 Dec 2026: the step
+   now ends with an explicit `exit 0`.
+8. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
    dispatched automatically. `gh workflow run` from `GITHUB_TOKEN` is
    supposed to trigger a new run (exempt from the no-cascade rule) —
    verify it actually happens; if not, resume manually (see above).
-8. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
+9. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
    exists in the `daf-browser-installer` artifact and record its size
    (estimate 120–170 MB).
 
