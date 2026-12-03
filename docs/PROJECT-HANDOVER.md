@@ -137,7 +137,6 @@ and native ad/tracker blocking.
   auto-dispatched and the build-artifact uploaded (33.4 GB — the unresolved
   artifact-storage question gets its answer here).
   
-
 ## 5. Where everything lives
 
 - This documentation: `~/workspace/daf-browser/docs/`
