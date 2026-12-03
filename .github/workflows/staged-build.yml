@@ -123,6 +123,12 @@ jobs:
             git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git D:\depot_tools
           }
           Add-Content $env:GITHUB_PATH 'D:\depot_tools'
+          # Initialize depot_tools (creates python3_bin_reldir.txt): the
+          # fresh-start fetch step does this via gclient sync, but resume
+          # stages skip fetch, so gn gen failed on run #6 with
+          # "python3_bin_reldir.txt not found". Run it here, every stage.
+          & D:\depot_tools\update_depot_tools.bat
+          if ($LASTEXITCODE -ne 0) { throw "update_depot_tools.bat failed with code $LASTEXITCODE" }
 
       # 4. Windows SDK 10.0.28000.0, same install as ungoogled's prepare
       # action (Microsoft download server, DesktopCPP + debuggers + UWP
