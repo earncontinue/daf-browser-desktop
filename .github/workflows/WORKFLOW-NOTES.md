@@ -109,11 +109,21 @@ Check these on the first run and record the answers in the changelog:
    now ends with an explicit `exit 0`.
 
    7. **Dispatch step needs -R (not a git repository).** Run #5 (3 Dec 2026, 07:02 PKT) compiled 4h 30m and timed out as designed, and the zip fix WORKED — `build-artifact` uploaded (30.9 GB), so the artifact-storage question (item 2) is ANSWERED: public-repo uploads of this size work. But "Dispatch next stage" failed (exit 1): `gh workflow run` needs a git repo to discover the repository, and the DAF checkout uses `path: daf-repo`, so the default working directory is NOT a git repo ("fatal: not a git repository"). Stage 2 was never dispatched; run #5 left a good artifact with nothing to resume it. Fixed 3 Dec 2026: the dispatch command now passes `-R "${{ github.repository }}"`, so it no longer depends on the working directory. Recovery: dispatch run #6 as stage 2 with resume_run_id = run #5 (47016431809) — do NOT restart stage 1, the artifact is there.
-8. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
+   8. **Resume stages must initialize depot_tools.** Run #6 (stage 2, 3 Dec
+   2026, 13:40 PKT) FAILED after 42m 49s at "Generate build files (gn
+         gen)": "python3_bin_reldir.txt not found. need to initialize
+         depot_tools by running gclient or update_depot_tools" — gn never ran.
+         Cause: the fresh-start fetch step initializes depot_tools via gclient
+         sync, but resume stages skip fetch, so the fresh depot_tools clone was
+         never initialized. Fixed 3 Dec 2026: the "Install depot_tools" step now
+         runs update_depot_tools.bat on every stage. Recovery: run #7 as stage 2
+         again, resuming from run #5's artifact (47016431809) — run #6 uploaded
+         nothing, so the resume point is still run #5.
+9. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
    dispatched automatically. `gh workflow run` from `GITHUB_TOKEN` is
    supposed to trigger a new run (exempt from the no-cascade rule) —
    verify it actually happens; if not, resume manually (see above).
-9. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
+10. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
    exists in the `daf-browser-installer` artifact and record its size
    (estimate 120–170 MB).
 
