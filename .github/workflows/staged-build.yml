@@ -247,10 +247,15 @@ jobs:
           if ($zipExit -ge 2) { Write-Error "7-Zip failed with exit code $zipExit"; exit $zipExit }
           if (-not (Test-Path D:\daf-browser\build-artifact.zip)) { Write-Error "build-artifact.zip was not created"; exit 1 }
           if ($zipExit -eq 1) { echo "7-Zip finished with warnings (exit 1) — some unreadable files skipped; archive is complete, continuing." }
-
+          # GitHub's pwsh handler fails the step when $LASTEXITCODE is
+          # non-zero at script end (run #4: the echo above ran, yet the
+          # step still exited 1) — exit 0 explicitly to clear it.
+          exit 0
       - name: Upload stage artifact
         if: env.BUILD_EXIT == '124'
         uses: actions/upload-artifact@v4
+        # GitHub's pwsh handler fails the step when $LASTEXITCODE is
+        
         with:
           name: build-artifact
           path: D:\daf-browser\build-artifact.zip
