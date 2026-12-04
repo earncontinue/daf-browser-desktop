@@ -15,11 +15,11 @@ Stage 1 (fresh)                          Stages 2-16 (resume)
 3. Python 3.12 + depot_tools             3. Python 3.12 + depot_tools
 4. Windows SDK 10.0.28000.0              4. Windows SDK 10.0.28000.0
 5. fetch chromium --no-history            5. Download build-artifact from
-   + pin to CHROMIUM_VERSION tag         the previous run, extract to
+   + pin to CHROMIUM_VERSION tag             the previous run, extract to
 6. Apply daf-patches/*.patch (none yet)      D:\daf-browser\build
 7. gn gen (slim args)                    6-7. Same patch + gn gen steps
 8. autoninja -j 2, time-boxed            8. autoninja -j 2, time-boxed
-   (chrome + chromedriver                (continues where stage N
+   (chrome + chromedriver                    (continues where stage N
     + mini_installer)                     stopped)
 ```
 
@@ -69,7 +69,7 @@ Check these on the first run and record the answers in the changelog:
    how long it takes; if the URL 404s, replace it with the current SDK
    installer link from Microsoft Learn.
 4. **Tag pinning.** Run #1 (1 Dec 2026, 20:02 PKT) FAILED at `fetch chromium
-   --no-history` — fetch.py only parses options placed BEFORE the config
+   --no-history` — fetch.py only parses options placed BEFORE the config 
    name, so the trailing flag was rejected ("Got bad arguments
    ['--no-history']"). Fixed the same evening: `fetch --no-history chromium`,
    and the tag fetch line dropped the invalid `git fetch --no-history`
