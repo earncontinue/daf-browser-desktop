@@ -145,9 +145,32 @@ and native ad/tracker blocking.
     now runs update_depot_tools.bat on every stage. Recovery: run #7 as
     stage 2 again, resuming from run #5's artifact (47016431809) — run #6
     uploaded nothing, so the resume point is still run #5.
-  - **Not done:** code, first build, installer, Store listing.
-  - **Next step:** monitor run #7 (stage 2, resuming from run #5's artifact);
-    when it times out cleanly, confirm stage 3 auto-dispatched.
+- **Run #7 (stage 2) SUCCEEDED 3 Dec 2026, ~22:12 PKT (5h 15m):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/47100895596
+  (commit fd99dbe). ALL 19 steps passed — gn gen worked (depot_tools
+  init fix confirmed), compile timed out as designed (124), zip passed,
+  build-artifact uploaded (33.5 GB), and **"Dispatch next stage"
+  SUCCEEDED — stage 3 auto-dispatched as run #8
+  (47159750965, 22:12 PKT)**. This is the FIRST fully green stage AND
+  the first verified auto-chain (the `-R` dispatch fix works). No
+  installer yet — the build is still incomplete (stage 3+ compiles on).
+- **Run #8 (stage 3) FAILED 3 Dec 2026, ~22:43 PKT (31m 5s):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/47159750965
+  (commit fd99dbe). Failing step "Compile (time-boxed)" (2m 22s, 65
+  steps failed, 36,411 left): "vcruntime.h modified since v8_cc.pch was
+  built" — the PCH restored from run #7's artifact was built against
+  that runner's older MSVC headers, while this runner's headers are
+  newer, so all 65 V8-bindings targets using the PCH failed. Not a code
+  error — toolchain drift between runners. gn gen passed (depot_tools
+  fix confirmed). No artifact, no stage 4. Fixed 4 Dec 2026: a new step
+  before Compile (resume stages only) deletes all `*.pch` under
+  `out/Default`, so ninja rebuilds them against the current headers.
+  Recovery: run #9 as stage 3 again, resuming from run #7's artifact
+  (47100895596) — run #8 uploaded nothing, so the resume point is
+  still run #7.
+- **Not done:** code, first build, installer, Store listing.
+- **Next step:** monitor run #9 (stage 3, resuming from run #7's artifact);
+  when it times out cleanly, confirm stage 4 auto-dispatched.
       
 ## 5. Where everything lives
 
