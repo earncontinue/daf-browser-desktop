@@ -210,6 +210,29 @@ jobs:
           cd /d/daf-browser/build/src
           gn gen out/Default --args="$GN_ARGS"
 
+      # 7b. Drop stale precompiled headers (resume stages only). The
+      # build tree restored from a previous stage was compiled on a
+      # different runner, whose MSVC headers may be older than this
+      # runner's. Ninja then fails every target using a stale PCH
+      # ("vcruntime.h modified since v8_cc.pch was built", run #8:
+      # 65 V8 targets in 2m 22s) instead of rebuilding it. Delete all
+      # *.pch under out/Default so they are rebuilt against the
+      # current headers; the rebuild costs minutes, the failure costs
+      # a whole stage.
+      - name: Drop stale precompiled headers (resume stages only)
+        if: env.RESUME_RUN_ID != ''
+        shell: bash
+        run: |
+          cd /d/daf-browser/build/src
+          if [ -d out/Default ]; then
+            COUNT=$(find out/Default -name '*.pch' -type f 2>/dev/null | wc -l)
+            echo "Deleting $COUNT stale precompiled header(s) from out/Default"
+            find out/Default -name '*.pch' -type f -delete 2>/dev/null || true
+          else
+            echo "out/Default not found — nothing to clean"
+          fi
+          echo "Stale PCH files removed; ninja will rebuild them against this runner's headers."
+
       # 8. Compile, time-boxed. Only 2 parallel jobs (-j 2): linking on
       # 16 GB RAM is the bottleneck. Exit codes: 0 = finished,
       # 124 = time budget used up (resume next stage), anything else =
