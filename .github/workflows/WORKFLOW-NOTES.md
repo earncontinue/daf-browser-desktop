@@ -15,12 +15,12 @@ Stage 1 (fresh)                          Stages 2-16 (resume)
 3. Python 3.12 + depot_tools             3. Python 3.12 + depot_tools
 4. Windows SDK 10.0.28000.0              4. Windows SDK 10.0.28000.0
 5. fetch chromium --no-history            5. Download build-artifact from
-   + pin to CHROMIUM_VERSION tag             the previous run, extract to
+   + pin to CHROMIUM_VERSION tag         the previous run, extract to
 6. Apply daf-patches/*.patch (none yet)      D:\daf-browser\build
 7. gn gen (slim args)                    6-7. Same patch + gn gen steps
 8. autoninja -j 2, time-boxed            8. autoninja -j 2, time-boxed
-   (chrome + chromedriver                    (continues where stage N
-    + mini_installer)                         stopped)
+   (chrome + chromedriver                (continues where stage N
+    + mini_installer)                     stopped)
 ```
 
 Each stage job is capped at 350 minutes (under GitHub's 6-hour hosted
@@ -69,7 +69,7 @@ Check these on the first run and record the answers in the changelog:
    how long it takes; if the URL 404s, replace it with the current SDK
    installer link from Microsoft Learn.
 4. **Tag pinning.** Run #1 (1 Dec 2026, 20:02 PKT) FAILED at `fetch chromium
---no-history` — fetch.py only parses options placed BEFORE the config
+   --no-history` — fetch.py only parses options placed BEFORE the config
    name, so the trailing flag was rejected ("Got bad arguments
    ['--no-history']"). Fixed the same evening: `fetch --no-history chromium`,
    and the tag fetch line dropped the invalid `git fetch --no-history`
@@ -119,11 +119,25 @@ Check these on the first run and record the answers in the changelog:
          runs update_depot_tools.bat on every stage. Recovery: run #7 as stage 2
          again, resuming from run #5's artifact (47016431809) — run #6 uploaded
          nothing, so the resume point is still run #5.
-9. **Auto-chaining.** After stage 1 times out, confirm stage 2 was
-   dispatched automatically. `gh workflow run` from `GITHUB_TOKEN` is
-   supposed to trigger a new run (exempt from the no-cascade rule) —
-   verify it actually happens; if not, resume manually (see above).
-10. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
+9. **Stale precompiled headers break resume stages.** Run #8 (stage 3,
+   3 Dec 2026, 22:12 PKT) FAILED after only 31m 5s at "Compile
+   (time-boxed)" (2m 22s, 65 steps failed, 36,411 left): "vcruntime.h
+   modified since v8_cc.pch was built" — the PCH restored from run #7's
+   artifact was built against that runner's older MSVC headers, while
+   this runner's headers are newer, so every V8-bindings target using
+   the PCH failed instead of rebuilding it. This is not a code error, it
+   is toolchain drift between runners. Fixed 4 Dec 2026: a new step
+   before Compile (resume stages only) deletes all `*.pch` under
+   `out/Default`, so ninja rebuilds them against the current headers.
+   Recovery: dispatch run #9 as stage 3 with resume_run_id = run #7
+   (47100895596) — run #8 uploaded nothing, so the resume point is
+   still run #7.
+10. **Auto-chaining — VERIFIED 3 Dec 2026.** Run #7's "Dispatch next
+   stage" step succeeded and stage 3 auto-dispatched as run #8
+   (47159750965, 22:12 PKT). `gh workflow run` with `-R` from
+   `GITHUB_TOKEN` does trigger the next run. If a later stage fails to
+   dispatch, resume manually (see items 7–9).
+11. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
    exists in the `daf-browser-installer` artifact and record its size
    (estimate 120–170 MB).
 
