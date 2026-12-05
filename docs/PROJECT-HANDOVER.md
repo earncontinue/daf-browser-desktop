@@ -162,14 +162,21 @@ and native ad/tracker blocking.
   that runner's older MSVC headers, while this runner's headers are
   newer, so all 65 V8-bindings targets using the PCH failed. Not a code
   error — toolchain drift between runners. gn gen passed (depot_tools
-  fix confirmed). No artifact, no stage 4. Fixed 4 Dec 2026: a new step
-  before Compile (resume stages only) deletes all `*.pch` under
-  `out/Default`, so ninja rebuilds them against the current headers.
-  Recovery: run #9 as stage 3 again, resuming from run #7's artifact
-  (47100895596) — run #8 uploaded nothing, so the resume point is
-  still run #7.
+  fix confirmed). No artifact, no stage 4. First fix (4 Dec 2026)
+  deleted all `*.pch` under `out/Default` before Compile.
+- **Run #9 (stage 3) FAILED 4 Dec 2026, ~10:52 PKT (33m 57s):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/47272862186
+  (commit d43880c). Compile ran only 1m 12s; 61 steps failed with
+  "unable to read PCH file ...\v8_cc.pch: no such file or directory"
+  — ninja did not rebuild the deleted PCH. gn gen passed. No artifact,
+  no stage 4. Superseding fix (5 Dec 2026): PCH disabled outright via
+  `enable_precompiled_headers=false` in GN_ARGS (as in official
+  Chromium builds); the delete-PCH step is removed. Recovery: run #10
+  as stage 3 again, resuming from run #7's artifact (47100895596) —
+  runs #8 and #9 uploaded nothing, so the resume point is still run
+  #7 (artifact expires 7 Dec 2026, ~22:08 PKT).
 - **Not done:** code, first build, installer, Store listing.
-- **Next step:** monitor run #9 (stage 3, resuming from run #7's artifact);
+- **Next step:** monitor run #10 (stage 3, resuming from run #7's artifact);
   when it times out cleanly, confirm stage 4 auto-dispatched.
       
 ## 5. Where everything lives
