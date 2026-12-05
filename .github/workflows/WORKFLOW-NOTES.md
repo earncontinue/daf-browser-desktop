@@ -126,12 +126,18 @@ Check these on the first run and record the answers in the changelog:
    artifact was built against that runner's older MSVC headers, while
    this runner's headers are newer, so every V8-bindings target using
    the PCH failed instead of rebuilding it. This is not a code error, it
-   is toolchain drift between runners. Fixed 4 Dec 2026: a new step
-   before Compile (resume stages only) deletes all `*.pch` under
-   `out/Default`, so ninja rebuilds them against the current headers.
-   Recovery: dispatch run #9 as stage 3 with resume_run_id = run #7
-   (47100895596) — run #8 uploaded nothing, so the resume point is
-   still run #7.
+   is toolchain drift between runners. First fix (4 Dec 2026) deleted
+   all `*.pch` under `out/Default` before Compile, but run #9 (stage 3,
+   4 Dec 2026, 10:18 PKT) then FAILED after 33m 57s: compile ran only
+   1m 12s and 61 steps failed with "unable to read PCH file
+   ...\v8_cc.pch: no such file or directory" — ninja did not rebuild
+   the deleted PCH. Superseding fix (5 Dec 2026): PCH is now disabled
+   outright with `enable_precompiled_headers=false` in GN_ARGS (as in
+   official Chromium builds), and the delete-PCH step is removed, so
+   no stage depends on a PCH surviving a runner change. Recovery:
+   dispatch run #10 as stage 3 with resume_run_id = run #7
+   (47100895596) — runs #8 and #9 uploaded nothing, so the resume
+   point is still run #7 (artifact expires 7 Dec 2026, ~22:08 PKT).
 10. **Auto-chaining — VERIFIED 3 Dec 2026.** Run #7's "Dispatch next
    stage" step succeeded and stage 3 auto-dispatched as run #8
    (47159750965, 22:12 PKT). `gh workflow run` with `-R` from
