@@ -168,6 +168,49 @@ Dashboard text is professional short English only.
   `chrome_color_id.h` / `ui/color/color_id.h` (Brave's mixer uses the
   `ui::` ones the same way).
 
+## Run #17 fix — CRLF patches, not a version mismatch (8 Dec 2026)
+
+Run #17 (stage 1, fresh start) failed in step 10 "Apply DAF patches"
+in 0s: `error: patch failed: chrome/app/chromium_strings.grd:294,
+patch does not apply`. The patches were **not** wrong:
+
+- All four patches `git apply --check` **pass** and apply cleanly
+  against the exact **147.0.7727.101** files fetched from the GitHub
+  chromium mirror, and the applied tree is byte-identical to
+  `work/stage/`.
+- `work/brand_strings.py` run on the authentic 147.0.7727.101
+  `.grd` reproduces `work/stage/chrome/app/chromium_strings.grd`
+  byte-for-byte (60 blocks / 58 rules); regenerating 01 from the
+  baseline + stage gives the same patch (only the header comment
+  differs). The generator needed no change.
+- Version mismatch ruled out: 147.0.7727.102's `.grd` is byte-identical
+  to .101, and the patch fails differently against main tip (`:413`,
+  not `:294`).
+
+**Asal wajah:** the DAF repo had no `.gitattributes`, so on the
+Windows runner (Git for Windows, `core.autocrlf=true`)
+`actions/checkout` converted `daf-patches/*.patch` to CRLF, and a
+CRLF patch cannot apply to LF Chromium files. Reproduced exactly:
+a CRLF copy of 01 fails at `:294` on the LF 147.0.7727.101 file.
+(Chromium's own `.gitattributes` forces `*.grd text eol=lf`, so the
+target files are LF on the runner — the patch side was the problem.)
+
+**Fix (this round):**
+
+- Repo-root `.gitattributes`: `*.patch text eol=lf` — every checkout
+  now keeps patches LF. Verified by simulating a Windows checkout
+  (`git clone -c core.autocrlf=true`): patch files come out with 0 CR
+  characters.
+- `staged-build.yml` patch step: strips CR from the patch files
+  before applying (defence in depth), and skips patches that are
+  already applied (`git apply --check --reverse`) — resume stages
+  restore a tree that already has the patches, so without this
+  stage 2 would fail on re-apply. Both behaviours tested end to end:
+  CRLF patches strip + apply cleanly (tree == `work/stage/`),
+  fully-applied tree skips all four with exit 0.
+- No `.patch` file changed in this fix — the patches were already
+  right for 147.0.7727.101.
+
 ## NOT verified (needs the staged build)
 
 - No local Chromium source tree exists, so the patches have never
