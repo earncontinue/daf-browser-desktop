@@ -6,8 +6,8 @@ and the new Muse will know what the project is, how it started, which version it
 is at, where everything lives, and how to finish it. Keep this file updated after
 every release.
 
-**Last updated:** 1 December 2026
-**Current version:** 0.1.0 — Phase 0. Public repo created; skeleton + staged build workflow pushed to GitHub; no browser code yet, no build run yet.
+**Last updated:** 8 December 2026
+**Current version:** 0.2.0 — Phase 1. Phase 0 trial build SUCCEEDED (installer 164 MB, 7 Dec 2026); Phase 1 patches pushed (commit 45527f4); run #17 failed on CRLF patch apply, fix ready, run #18 to be dispatched.
 **Repository:** https://github.com/earncontinue/daf-browser-desktop (public, MPL-2.0). The older `earncontinue/daf-browser` repo (12 Nov 2026) is the separate Android Chromium fork — do not confuse the two.
 **Owner:** Hayat (hyperdaf.com). The browser will belong to the future company
 HyperDAF (not registered yet as of 30 Nov 2026).
@@ -61,7 +61,7 @@ and native ad/tracker blocking.
 | 30 Nov 2026 | **Strongest $0 build method found (deep research):** staged GitHub Actions build on pinned `windows-2022` (see §7). No $0 method is fully issue-free. |
 | 30 Nov 2026 | **Corrections to earlier wrong claims:** (1) Hibbiki/chromium-win64 does **NOT** build on GitHub Actions — it builds on the maintainer's own Windows 10 VM. (2) Oracle Always Free was halved on 15 Jun 2026 — safe allowance is now **2 OCPU / 12 GB**, 4/24 only on PAYG (card). (3) Cirrus CI shut down 1 Jun 2026. |
 
-## 4. Current status (1 Dec 2026)
+## 4. Current status (8 Dec 2026)
 
 - **Version 0.1.0, Phase 0.** No browser code exists yet. Public GitHub repo
   **created 1 Dec 2026:** https://github.com/earncontinue/daf-browser-desktop
@@ -175,9 +175,59 @@ and native ad/tracker blocking.
   as stage 3 again, resuming from run #7's artifact (47100895596) —
   runs #8 and #9 uploaded nothing, so the resume point is still run
   #7 (artifact expires 7 Dec 2026, ~22:08 PKT).
-- **Not done:** code, first build, installer, Store listing.
-- **Next step:** monitor run #10 (stage 3, resuming from run #7's artifact);
-  when it times out cleanly, confirm stage 4 auto-dispatched.
+- **Run #10 (stage 3) SUCCEEDED 5 Dec 2026, ~22:06 PKT (5h 17m):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/47516346218
+  (commit a2d00ad). ALL steps passed with the PCH-disable fix — compile
+  timed out as designed (124), zip passed, build-artifact uploaded
+  (33.6 GB), **stage 4 auto-dispatched as run #11**. PCH fix pushed via
+  cloud browser (MCP push-files 403 again): commits 9e5e7f9 (workflow),
+  784c8f9 (notes), a2d00ad (handover), all verified exact-match.
+- **Runs #11–#13 (stages 4–6) all SUCCEEDED 5–6 Dec 2026** (stage 4
+  ~03:25 PKT, stage 5 ~08:52 PKT with build-artifact 33.7 GB expiring
+  10 Dec 2026, stage 6 ~14:42 PKT dispatch). Clean timeout chain, no
+  installer yet (build incomplete).
+- **Runs #14–#15 (stages 7–8) SUCCEEDED 6–7 Dec 2026** (stage 7 planned
+  timeout exit 124, 5h 14m; stage 8 success, 5h 41m).
+- **Run #16 (stage 9) SUCCEEDED 7 Dec 2026, ~03:49 PKT — INSTALLER
+  READY:** https://github.com/earncontinue/daf-browser-desktop/actions/runs/47695681778
+  — compile exit 0, installer artifact `daf-browser-installer` 164 MB
+  (171,620,492 bytes, sha256 f67ccf34…, artifact ID 16013333810, expires
+  6 Jan 2027 ~03:49 PKT) uploaded. Trial build chain COMPLETE — stock
+  Chromium 147.0.7727.101, no branding. Owner downloaded it 7 Dec,
+  installed 8 Dec: installs as **"Chromium"** (mini_installer.exe from
+  the artifact zip, which also contains chrome.exe + chromedriver.exe).
+  Owner confirmed via screenshot: plain Chromium new tab. Phase 0 done.
+- **Phase 1 STARTED 8 Dec 2026, 13:27 PKT** (owner order, after seeing
+  the Chromium screenshot): brand it to the approved template. Name
+  confirmed by owner: **DAF Browser**. Template file:
+  `~/workspace/user/files/DAF_Browser_Template__1.html` (1,569 lines,
+  copy in `~/workspace/daf-browser/reference/`). Patch set
+  `daf-patches/` (01-branding 28 KB, 02-icons 464 KB, 03-daf-dashboard
+  504 KB, 04-brand-colors 8 KB + README) pushed 8 Dec 14:10 PKT,
+  commit **45527f4** ("Add Phase 1 patches: DAF branding, icons,
+  dashboard, brand colors"). Dashboard TS verified tsc-clean; all 4
+  patches git apply --check passed on exact 147.0.7727.101 files.
+  Honesty notes: stat cards show 0 until DAF Guard (Phase 2); Guard
+  section display-only "Not fully protected"; some "Chromium" mentions
+  (download warnings etc.) remain for a second branding pass.
+- **Run #17 (Phase 1 stage 1) FAILED 8 Dec 2026, ~15:00 PKT (49m):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48026809840
+  (commit 45527f4). Step "Apply DAF patches" failed in 0s, exit 1:
+  `patch failed: chrome/app/chromium_strings.grd:294`. Root cause
+  (proven by exact reproduction): NOT a version mismatch — the repo
+  had no `.gitattributes`, so Git for Windows (core.autocrlf=true) on
+  the runner checked `daf-patches/*.patch` out as CRLF, and a CRLF
+  patch cannot apply to LF Chromium files. Fix (local, ready to push):
+  new `.gitattributes` (`*.patch text eol=lf`); workflow patch step now
+  strips CR (`sed -i 's/\r$//'`) as defence in depth and is idempotent
+  (`git apply --check --reverse` skips already-applied patches — also
+  fixes a latent bug: resume stages restore an already-patched tree).
+  WORKFLOW-NOTES.md item 12 + daf-patches/README.md updated.
+- **Not done:** Phase 1 build (run #18 stage 1 fresh, to be dispatched
+  after the CRLF fix is pushed), Phase 2 features, Store listing.
+- **Next step:** push the CRLF fix (.gitattributes, workflow,
+  WORKFLOW-NOTES.md, daf-patches/README.md, brand_strings.py), then
+  dispatch run #18 as fresh stage 1 and monitor it.
       
 ## 5. Where everything lives
 
@@ -360,8 +410,9 @@ own listing + privacy policy. Keep all store documents in this `docs/` folder.
 
 ## 13. Open decisions (ask the owner, one at a time)
 
-- Browser product name: "DAF Browser" (MEDIUM trademark risk) vs
-  "HyperDAF Browser" (safer). Not decided.
+- Browser product name: **decided 8 Dec 2026 — "DAF Browser"** (owner
+  confirmed; MEDIUM trademark risk stands, clearance/filing still due
+  before listing).
 - Licence: MPL-2.0 recommended (see §1). Confirm with the owner.
 - Google API keys for Sync (needed for sign-in/sync to work; without them the
   Web Store still works, Sync does not). Owner's Google Cloud decision needed
