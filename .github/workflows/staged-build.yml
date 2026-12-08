@@ -190,18 +190,36 @@ jobs:
           git checkout "tags/$CHROMIUM_VERSION"
           gclient sync --no-history -D
 
-      # 6. DAF branding patches. Phase 0 trial builds STOCK Chromium
-      # (no patches yet) to prove the pipeline; patches go in
-      # daf-patches/ and are applied here from Phase 1 on.
-      - name: Apply DAF patches (none yet — Phase 0 stock build)
+      # 6. DAF branding patches. Phase 1 on: patches in daf-patches/
+      # are applied here, before gn gen.
+      # Run #17 (8 Dec 2026) failed here: `git apply` reported
+      # "patch failed: chrome/app/chromium_strings.grd:294". Root cause
+      # was NOT the Chromium version — all four patches apply cleanly
+      # to the exact 147.0.7727.101 files. The DAF repo had no
+      # .gitattributes, so on the Windows runner (Git for Windows,
+      # core.autocrlf=true) actions/checkout converted the .patch files
+      # to CRLF, and a CRLF patch cannot apply to LF Chromium files.
+      # Fixed by .gitattributes (`*.patch text eol=lf`) + the CR-strip
+      # below as defence in depth. The step is also idempotent: resume
+      # stages restore a tree that already has the patches, so applied
+      # patches are skipped instead of failing the run.
+      - name: Apply DAF patches
         shell: bash
         run: |
           if [ -d "$GITHUB_WORKSPACE/daf-repo/daf-patches" ] && [ -n "$(ls -A "$GITHUB_WORKSPACE/daf-repo/daf-patches" 2>/dev/null)" ]; then
             echo "Applying DAF patches..."
             cd /d/daf-browser/build/src
             for p in "$GITHUB_WORKSPACE"/daf-repo/daf-patches/*.patch; do
-              echo "Applying $p"
-              git apply "$p"
+              # Normalise line endings: a CRLF patch cannot apply to LF
+              # Chromium files (run #17). .gitattributes should already
+              # keep them LF; this is defence in depth.
+              sed -i 's/\r$//' "$p"
+              if git apply --check --reverse "$p" 2>/dev/null; then
+                echo "Already applied, skipping: $p"
+              else
+                echo "Applying $p"
+                git apply "$p"
+              fi
             done
           else
             echo "Phase 0 trial: no DAF patches yet — building stock Chromium."

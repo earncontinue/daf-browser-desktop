@@ -146,6 +146,24 @@ Check these on the first run and record the answers in the changelog:
 11. **Final output.** When a stage exits 0, confirm `mini_installer.exe`
    exists in the `daf-browser-installer` artifact and record its size
    (estimate 120–170 MB).
+12. **Run #17 patch-apply failure — CRLF patches, NOT a version
+   mismatch (8 Dec 2026).** Stage 1 failed in step 10 ("Apply DAF
+   patches", 0s): `error: patch failed:
+   chrome/app/chromium_strings.grd:294, patch does not apply`.
+   The patches were correct — all four apply cleanly to the exact
+   147.0.7727.101 files (verified with `git apply --check` + full
+   apply, applied tree byte-identical to `daf-patches/work/stage/`).
+   Root cause: the DAF repo had no `.gitattributes`, so on the
+   Windows runner (Git for Windows, `core.autocrlf=true`)
+   `actions/checkout` converted the `.patch` files to CRLF, and a
+   CRLF patch cannot apply to LF Chromium files (reproduced exactly,
+   same `:294` error). Fix: repo-root `.gitattributes` with
+   `*.patch text eol=lf`, plus a CR-strip in the patch step as
+   defence in depth. The step is now also idempotent: resume stages
+   restore a tree that already has the patches, so applied patches
+   are skipped (`git apply --check --reverse`) instead of failing
+   the run. Recovery: re-dispatch run #18 as stage 1 (fresh start —
+   run #17 uploaded nothing).
 
 ## Open questions
 
