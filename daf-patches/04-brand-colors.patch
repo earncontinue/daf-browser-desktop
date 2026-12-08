@@ -1,0 +1,142 @@
+# 04-brand-colors.patch
+# DAF Browser Phase 1 — Chromium 147.0.7727.101
+# DAF green/teal frame, toolbar, tab strip and bookmark bar colors via a new color mixer (light + dark).
+# Apply order: 01, 02, 03, 04 (git apply in glob order, as the
+# staged-build workflow does). Do not edit by hand; regenerate from
+# ~/workspace/daf-browser/repo/daf-patches/work/stage/ instead.
+# License: MPL-2.0 (see repo LICENSE).
+diff --git a/chrome/browser/ui/color/BUILD.gn b/chrome/browser/ui/color/BUILD.gn
+index 6fff64b..351c97b 100644
+--- a/chrome/browser/ui/color/BUILD.gn
++++ b/chrome/browser/ui/color/BUILD.gn
+@@ -22,6 +22,8 @@ source_set("mixers") {
+     "chrome_color_mixer.h",
+     "chrome_color_mixers.cc",
+     "chrome_color_mixers.h",
++    "daf_color_mixer.cc",
++    "daf_color_mixer.h",
+     "chrome_color_provider_utils.cc",
+     "chrome_color_provider_utils.h",
+     "material_chrome_color_mixer.cc",
+diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
+index 9dfe5e7..21a3b42 100644
+--- a/chrome/browser/ui/color/chrome_color_mixers.cc
++++ b/chrome/browser/ui/color/chrome_color_mixers.cc
+@@ -12,6 +12,7 @@
+ #include "base/no_destructor.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/color/chrome_color_mixer.h"
++#include "chrome/browser/ui/color/daf_color_mixer.h"
+ #include "chrome/browser/ui/color/material_chrome_color_mixer.h"
+ #include "chrome/browser/ui/color/material_new_tab_page_color_mixer.h"
+ #include "chrome/browser/ui/color/material_omnibox_color_mixer.h"
+@@ -76,6 +77,9 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+   // Must be the last one in order to override other mixer colors.
+   AddNativeChromeColorMixer(provider, key);
+ 
++  // DAF Browser brand colors on top of the stock mixers.
++  AddDafColorMixer(provider, key);
++
+   if (key.custom_theme) {
+     key.custom_theme->AddColorMixers(provider, key);
+   }
+diff --git a/chrome/browser/ui/color/daf_color_mixer.cc b/chrome/browser/ui/color/daf_color_mixer.cc
+new file mode 100644
+index 0000000..a86f8c2
+--- /dev/null
++++ b/chrome/browser/ui/color/daf_color_mixer.cc
+@@ -0,0 +1,63 @@
++// Copyright 2026 HyperDAF
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "chrome/browser/ui/color/daf_color_mixer.h"
++
++#include "chrome/browser/ui/color/chrome_color_id.h"
++#include "third_party/skia/include/core/SkColor.h"
++#include "ui/color/color_id.h"
++#include "ui/color/color_mixer.h"
++#include "ui/color/color_provider.h"
++
++void AddDafColorMixer(ui::ColorProvider* provider,
++                      const ui::ColorProviderKey& key) {
++  ui::ColorMixer& mixer = provider->AddMixer();
++
++  // Brand surfaces from the approved DAF Browser template
++  // (--chrome-2 titlebar #DFE9DA, --card #FFFFFF, --ink #16241B).
++  if (key.color_mode == ui::ColorProviderKey::ColorMode::kDark) {
++    // Dark: frame #090D09, toolbar/active tab/bookmarks #151D17,
++    // inactive tab/new-tab button #090D09, caption #E8F1E9.
++    mixer[ui::kColorFrameActive] = {SkColorSetRGB(0x09, 0x0D, 0x09)};
++    mixer[ui::kColorFrameInactive] = {SkColorSetRGB(0x09, 0x0D, 0x09)};
++    mixer[kColorToolbar] = {SkColorSetRGB(0x15, 0x1D, 0x17)};
++    mixer[kColorTabBackgroundActiveFrameActive] = {
++        SkColorSetRGB(0x15, 0x1D, 0x17)};
++    mixer[kColorTabBackgroundActiveFrameInactive] = {
++        SkColorSetRGB(0x15, 0x1D, 0x17)};
++    mixer[kColorTabBackgroundInactiveFrameActive] = {
++        SkColorSetRGB(0x09, 0x0D, 0x09)};
++    mixer[kColorTabBackgroundInactiveFrameInactive] = {
++        SkColorSetRGB(0x09, 0x0D, 0x09)};
++    mixer[kColorNewTabButtonBackgroundFrameActive] = {
++        SkColorSetRGB(0x09, 0x0D, 0x09)};
++    mixer[kColorNewTabButtonBackgroundFrameInactive] = {
++        SkColorSetRGB(0x09, 0x0D, 0x09)};
++    mixer[kColorBookmarkBarBackground] = {SkColorSetRGB(0x15, 0x1D, 0x17)};
++    mixer[kColorFrameCaptionActive] = {SkColorSetRGB(0xE8, 0xF1, 0xE9)};
++    mixer[kColorFrameCaptionInactive] = {SkColorSetRGB(0xE8, 0xF1, 0xE9)};
++    return;
++  }
++
++  // Light: frame/inactive tab/new-tab button #DFE9DA, toolbar/active
++  // tab/bookmarks #FFFFFF, caption #16241B.
++  mixer[ui::kColorFrameActive] = {SkColorSetRGB(0xDF, 0xE9, 0xDA)};
++  mixer[ui::kColorFrameInactive] = {SkColorSetRGB(0xDF, 0xE9, 0xDA)};
++  mixer[kColorToolbar] = {SkColorSetRGB(0xFF, 0xFF, 0xFF)};
++  mixer[kColorTabBackgroundActiveFrameActive] = {
++      SkColorSetRGB(0xFF, 0xFF, 0xFF)};
++  mixer[kColorTabBackgroundActiveFrameInactive] = {
++      SkColorSetRGB(0xFF, 0xFF, 0xFF)};
++  mixer[kColorTabBackgroundInactiveFrameActive] = {
++      SkColorSetRGB(0xDF, 0xE9, 0xDA)};
++  mixer[kColorTabBackgroundInactiveFrameInactive] = {
++      SkColorSetRGB(0xDF, 0xE9, 0xDA)};
++  mixer[kColorNewTabButtonBackgroundFrameActive] = {
++      SkColorSetRGB(0xDF, 0xE9, 0xDA)};
++  mixer[kColorNewTabButtonBackgroundFrameInactive] = {
++      SkColorSetRGB(0xDF, 0xE9, 0xDA)};
++  mixer[kColorBookmarkBarBackground] = {SkColorSetRGB(0xFF, 0xFF, 0xFF)};
++  mixer[kColorFrameCaptionActive] = {SkColorSetRGB(0x16, 0x24, 0x1B)};
++  mixer[kColorFrameCaptionInactive] = {SkColorSetRGB(0x16, 0x24, 0x1B)};
++}
+diff --git a/chrome/browser/ui/color/daf_color_mixer.h b/chrome/browser/ui/color/daf_color_mixer.h
+new file mode 100644
+index 0000000..45d5b30
+--- /dev/null
++++ b/chrome/browser/ui/color/daf_color_mixer.h
+@@ -0,0 +1,25 @@
++// Copyright 2026 HyperDAF
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CHROME_BROWSER_UI_COLOR_DAF_COLOR_MIXER_H_
++#define CHROME_BROWSER_UI_COLOR_DAF_COLOR_MIXER_H_
++
++#include "ui/color/color_provider.h"
++#include "ui/color/color_provider_key.h"
++
++namespace ui {
++class ColorProvider;
++}  // namespace ui
++
++// Applies the DAF Browser brand colors (green #69B400, teal #0A7D6E,
++// taken from the approved DAF Browser template) on top of the stock
++// Chromium Material mixers. Called after AddNativeChromeColorMixer in
++// AddChromeColorMixers so DAF colors win over the stock ones.
++// Only the frame, toolbar, tab strip and bookmark bar surfaces are
++// recolored here; the Material seed (system primary blue) is unchanged
++// in Phase 1.
++void AddDafColorMixer(ui::ColorProvider* provider,
++                      const ui::ColorProviderKey& key);
++
++#endif  // CHROME_BROWSER_UI_COLOR_DAF_COLOR_MIXER_H_

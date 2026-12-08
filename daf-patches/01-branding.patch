@@ -1,0 +1,396 @@
+# 01-branding.patch
+# DAF Browser Phase 1 — Chromium 147.0.7727.101
+# Product name 'DAF Browser', company 'HyperDAF': BRANDING file + user-visible strings in chrome/app/chromium_strings.grd.
+# Apply order: 01, 02, 03, 04 (git apply in glob order, as the
+# staged-build workflow does). Do not edit by hand; regenerate from
+# ~/workspace/daf-browser/repo/daf-patches/work/stage/ instead.
+# License: MPL-2.0 (see repo LICENSE).
+diff --git a/chrome/app/chromium_strings.grd b/chrome/app/chromium_strings.grd
+index 6fb2b19..5eaab3a 100644
+--- a/chrome/app/chromium_strings.grd
++++ b/chrome/app/chromium_strings.grd
+@@ -294,10 +294,10 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
+         </then>
+         <else>
+           <message name="IDS_PRODUCT_NAME" desc="The Chrome application name" translateable="false">
+-            Chromium
++            DAF Browser
+           </message>
+           <message name="IDS_SHORT_PRODUCT_NAME" desc="The Chrome application short name." translateable="false">
+-            Chromium
++            DAF Browser
+           </message>
+         </else>
+       </if>
+@@ -309,15 +309,15 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
+         <message name="IDS_SHORTCUT_NAME_DEV" desc="Unused in Chromium builds" translateable="false">
+         </message>
+         <message name="IDS_PRODUCT_DESCRIPTION" desc="Browser description">
+-          Chromium is a web browser that runs webpages and applications with lightning speed. It's fast, stable, and easy to use. Browse the web more safely with malware and phishing protection built into Chromium.
++          DAF Browser is a web browser that runs webpages and applications with lightning speed. It's fast, stable, and easy to use. Browse the web more safely with malware and phishing protection built into DAF Browser.
+         </message>
+         <message name="IDS_WELCOME_TO_CHROME" desc="Welcoming text announced via screen readers the first time Chrome is launched at the conclusion of installation.">
+-          Welcome to Chromium; new browser window opened
++          Welcome to DAF Browser; new browser window opened
+         </message>
+       </if>
+       <if expr="is_macosx or is_linux">
+         <message name="IDS_FIRST_RUN_DIALOG_WINDOW_TITLE" desc="Window title of First Run dialog on Mac and Linux, displayed in title bar">
+-          Welcome to Chromium
++          Welcome to DAF Browser
+         </message>
+       </if>
+       <if expr="is_linux">
+@@ -360,7 +360,7 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
+       </if>
+       <if expr="not is_macosx and not is_chromeos">
+         <message name="IDS_TASK_MANAGER_TITLE" desc="The title of the Task Manager window">
+-          Task Manager - Chromium
++          Task Manager - DAF Browser
+         </message>
+       </if>
+       <message name="IDS_TASK_MANAGER_SEARCH_PLACEHOLDER" desc="The placeholder text for the Search bar in the Task Manager window">
+@@ -394,11 +394,11 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
+         All tasks
+       </message>
+       <message name="IDS_SESSION_CRASHED_VIEW_UMA_OPTIN" desc="Text besides the checkbox to let users optin to UMA in the restore from previous crash bubble.">
+-        Help make Chromium better by sending crash reports and <ph name="UMA_LINK">$1<ex>usage statistics</ex></ph> to Google
++        Help make DAF Browser better by sending crash reports and <ph name="UMA_LINK">$1<ex>usage statistics</ex></ph> to Google
+       </message>
+       <if expr="not is_android">
+         <message name="IDS_CHROME_SIGNOUT_CONFIRMATION_PROMPT_TOO_MANY_BOOKMARKS_BODY" desc="Body of the signout confirmation dialog when the user has too many bookmarks.">
+-        You reached Chromium’s limit of <ph name="BOOKMARK_LIMIT">$1<ex>100,000</ex></ph> bookmarks, so some of your bookmarks haven’t been saved in your Google Account yet.
++        You reached DAF Browser’s limit of <ph name="BOOKMARK_LIMIT">$1<ex>100,000</ex></ph> bookmarks, so some of your bookmarks haven’t been saved in your Google Account yet.
+ 
+ New bookmarks can’t be saved in your account until you delete some. If you sign out now, unsaved bookmarks will be deleted.
+         </message>
+@@ -413,7 +413,7 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+       <message name="IDS_RESET_PROFILE_SETTINGS_EXPLANATION_IN_BULLET_POINTS" desc="A label formatted with bullet points describing the consequences of the 'reset profile settings' feature">
+         This action will:
+         <ph name="LINE_BREAKS">&lt;br&gt;&lt;br&gt;</ph>
+-          • Reset some Chromium settings and Chromium shortcuts
++          • Reset some DAF Browser settings and DAF Browser shortcuts
+           <ph name="LINE_BREAK">&lt;br&gt;</ph>
+           • Disable extensions
+           <ph name="LINE_BREAK">&lt;br&gt;</ph>
+@@ -431,7 +431,7 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+           </then>
+           <else>
+             <message name="IDS_BROWSER_WINDOW_TITLE_FORMAT" desc="The format for titles displayed in tabs and popup windows">
+-              <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - Chromium
++              <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - DAF Browser
+             </message>
+           </else>
+         </if>
+@@ -445,7 +445,7 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+       <if expr="not is_chromeos and not is_macosx">
+         <!-- Captive Portal Browser Window Title Format -->
+         <message name="IDS_CAPTIVE_PORTAL_BROWSER_WINDOW_TITLE_FORMAT" desc="The format for titles displayed in captive portal popup windows">
+-          <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - Network Sign-in - Chromium
++          <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - Network Sign-in - DAF Browser
+         </message>
+       </if>
+       <if expr="is_chromeos">
+@@ -470,7 +470,7 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+         </then>
+         <else>
+           <message name="IDS_ACCESSIBLE_BROWSER_WINDOW_TITLE_FORMAT" desc="The format for the accessible name of a tabbed browser window">
+-            <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - Chromium
++            <ph name="PAGE_TITLE">$1<ex>Google</ex></ph> - DAF Browser
+           </message>
+         </else>
+       </if>
+@@ -494,10 +494,10 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+         </then>
+         <else>
+           <message name="IDS_ABOUT_VERSION_COMPANY_NAME" desc="Company name on the about pages">
+-            The Chromium Authors
++            HyperDAF
+           </message>
+           <message name="IDS_ABOUT_VERSION_COPYRIGHT" desc="Copyright information on the about pages">
+-            Copyright <ph name="YEAR">{0,date,y}<ex>2016</ex></ph> The Chromium Authors. All rights reserved.
++            Copyright <ph name="YEAR">{0,date,y}<ex>2016</ex></ph> HyperDAF. All rights reserved.
+           </message>
+         </else>
+       </if>
+@@ -531,22 +531,22 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+       </if>
+       <if expr="is_win">
+         <message name="IDS_WIN_XP_VISTA_OBSOLETE" desc="A message displayed on an at-launch infobar and about:help warning the user that the computer they are using is no longer supported.">
+-          Chromium may not function correctly because it is no longer supported on Windows XP or Windows Vista
++          DAF Browser may not function correctly because it is no longer supported on Windows XP or Windows Vista
+         </message>
+       </if>
+       <if expr="is_win">
+         <message name="IDS_WIN_7_OBSOLETE" desc="A message displayed on an at-launch infobar and about:help warning the user that the computer they are using will soon be or is already unsupported.">
+-                    To get future Chromium updates, you'll need Windows 10 or later. This computer is using Windows 7.
++                    To get future DAF Browser updates, you'll need Windows 10 or later. This computer is using Windows 7.
+         </message>
+       </if>
+       <if expr="is_win">
+         <message name="IDS_WIN_8_OBSOLETE" desc="A message displayed on an at-launch infobar and about:help warning the user that the computer they are using will soon be or is already unsupported.">
+-                    To get future Chromium updates, you'll need Windows 10 or later. This computer is using Windows 8.
++                    To get future DAF Browser updates, you'll need Windows 10 or later. This computer is using Windows 8.
+         </message>
+       </if>
+       <if expr="is_win">
+         <message name="IDS_WIN_8_1_OBSOLETE" desc="A message displayed on an at-launch infobar and about:help warning the user that the computer they are using will soon be or is already unsupported.">
+-                    To get future Chromium updates, you'll need Windows 10 or later. This computer is using Windows 8.1.
++                    To get future DAF Browser updates, you'll need Windows 10 or later. This computer is using Windows 8.1.
+         </message>
+       </if>
+       <if expr="is_linux">
+@@ -555,70 +555,70 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+         </message>
+       </if>
+       <message name="IDS_ACCNAME_APP" desc="The accessible name for the app menu." translateable="false">
+-        Chromium
++        DAF Browser
+       </message>
+       <!-- Hung Browser Detector -->
+       <if expr="is_win">
+         <message name="IDS_BROWSER_HUNGBROWSER_MESSAGE" desc="Content of the dialog box shown when the browser is hung">
+-          Chromium is unresponsive. Relaunch now?
++          DAF Browser is unresponsive. Relaunch now?
+         </message>
+       </if>
+       <!-- General app failure messages -->
+       <if expr="not is_chromeos and not is_android">
+         <message name="IDS_COULDNT_STARTUP_PROFILE_ERROR" desc="Error displayed when Chrome cannot start because profiles were not opened correctly.">
+-          Cannot start Chromium because something went wrong when opening your profile. Try to restart Chromium.
++          Cannot start DAF Browser because something went wrong when opening your profile. Try to restart DAF Browser.
+         </message>
+       </if>
+       <!-- Sharing messages -->
+       <message name="IDS_BROWSER_SHARING_CLICK_TO_CALL_DIALOG_HELP_TEXT_NO_DEVICES" desc="The label to be shown as a help text of the dialog when user click on a phone number, if there are no phones to choose from.">
+-        To send a number from here to your Android phone, sign in to Chromium on both devices.
++        To send a number from here to your Android phone, sign in to DAF Browser on both devices.
+       </message>
+       <message name="IDS_BROWSER_SHARING_CLICK_TO_CALL_DIALOG_HELP_TEXT_NO_DEVICES_ORIGIN" desc="The label to be shown as a help text of the dialog when user click on a phone number, if there are no phones to choose from.">
+-        To send a number from <ph name="ORIGIN">$1<ex>www.google.com</ex></ph> to your Android phone, sign in to Chromium on both devices.
++        To send a number from <ph name="ORIGIN">$1<ex>www.google.com</ex></ph> to your Android phone, sign in to DAF Browser on both devices.
+       </message>
+       <message name="IDS_BROWSER_SHARING_ERROR_DIALOG_TEXT_DEVICE_NOT_FOUND" desc="The text to be shown on the dialog when an error occurred because the device is not synced.">
+-        Make sure you are signed in to Chromium on your <ph name="TARGET_DEVICE_NAME">$1<ex>Pixel XL</ex></ph> and then try sending again.
++        Make sure you are signed in to DAF Browser on your <ph name="TARGET_DEVICE_NAME">$1<ex>Pixel XL</ex></ph> and then try sending again.
+       </message>
+       <!-- Uninstall messages -->
+       <if expr="is_win">
+         <message name="IDS_UNINSTALL_CLOSE_APP" desc="Message to user when uninstall detects other app instance running">
+-          Please close all Chromium windows and try again.
++          Please close all DAF Browser windows and try again.
+         </message>
+         <message name="IDS_UNINSTALL_VERIFY" desc="Message to confirm user wants to uninstall">
+-          Are you sure you want to uninstall Chromium?
++          Are you sure you want to uninstall DAF Browser?
+         </message>
+         <message name="IDS_UNINSTALL_CHROME" desc="The title of the Chromium uninstall dialog.">
+-          Uninstall Chromium
++          Uninstall DAF Browser
+         </message>
+       </if>
+       <message name="IDS_FR_CUSTOMIZE_DEFAULT_BROWSER" desc="Default browser checkbox label">
+-        Make Chromium the default browser
++        Make DAF Browser the default browser
+       </message>
+       <message name="IDS_DEFAULT_BROWSER_CHANGED_MESSAGE" desc="Body of the notification shown when Chrome is no longer the default browser.">
+-        Chromium is no longer your default browser. Make Chromium the default browser?
++        DAF Browser is no longer your default browser. Make DAF Browser the default browser?
+       </message>
+       <if expr="use_titlecase">
+         <message name="IDS_STATUS_TRAY_KEEP_CHROME_RUNNING_IN_BACKGROUND" desc="In Title Case: The checkbox in the status tray context menu that controls whether chrome keeps running in the background after the last window is closed">
+-          Let Chromium Run in the Background
++          Let DAF Browser Run in the Background
+         </message>
+       </if>
+       <if expr="not use_titlecase">
+         <message name="IDS_STATUS_TRAY_KEEP_CHROME_RUNNING_IN_BACKGROUND" desc="The checkbox in the status tray context menu that controls whether chrome keeps running in the background after the last window is closed">
+-          Let Chromium run in the background
++          Let DAF Browser run in the background
+         </message>
+       </if>
+       <if expr="use_titlecase">
+         <message name="IDS_STATUS_TRAY_KEEP_CHROME_RUNNING_IN_BACKGROUND_SETTING" desc="In Title Case: The checkbox in the status tray context menu that controls whether chrome keeps running in the background after the last window is closed">
+-          Disable Chromium Running in Background for Apps
++          Disable DAF Browser Running in Background for Apps
+         </message>
+       </if>
+       <if expr="not use_titlecase">
+         <message name="IDS_STATUS_TRAY_KEEP_CHROME_RUNNING_IN_BACKGROUND_SETTING" desc="The checkbox in the status tray context menu that controls whether chrome keeps running in the background after the last window is closed">
+-          Disable Chromium running in background for apps
++          Disable DAF Browser running in background for apps
+         </message>
+       </if>
+       <message name="IDS_CANT_WRITE_USER_DIRECTORY_SUMMARY" desc="Summary of problem displayed in dialog when we can't create a directory for this user.">
+-Chromium cannot read and write to its data directory:
++DAF Browser cannot read and write to its data directory:
+ 
+ <ph name="USER_DATA_DIRECTORY">$1<ex>C:\Documents and Settings\devint\Local Settings\Application Data\Google\Chrome</ex></ph>
+       </message>
+@@ -628,9 +628,9 @@ Chromium cannot read and write to its data directory:
+         </message>
+       </if>
+       <message name="IDS_PROFILE_TOO_NEW_ERROR" desc="Error displayed on startup when the profile is from a newer version of the product and can not be read">
+-Your profile can not be used because it is from a newer version of Chromium.
++Your profile can not be used because it is from a newer version of DAF Browser.
+ 
+-Some features may be unavailable. Please specify a different profile directory or use a newer version of Chromium.
++Some features may be unavailable. Please specify a different profile directory or use a newer version of DAF Browser.
+       </message>
+       <message name="IDS_PREFERENCES_UNREADABLE_ERROR" desc="Error displayed on startup when user preferences file can not be read">
+ Your preferences can not be read.
+@@ -640,21 +640,21 @@ Some features may be unavailable and changes to preferences won't be saved.
+       <message name="IDS_PREFERENCES_CORRUPT_ERROR" desc="Error displayed on startup when user preferences file can not be read">
+ Your preferences file is corrupt or invalid.
+ 
+-Chromium is unable to recover your settings.
++DAF Browser is unable to recover your settings.
+       </message>
+ 
+       <if expr="is_linux">
+         <message name="IDS_DESKTOP_SHORTCUT_COMMENT" desc="Description of the desktop shortcut file which will open a Chrome tab at a given url.">
+-          Open <ph name="URL">$1<ex>https://www.example-url.com/</ex></ph> in a new tab in Chromium.
++          Open <ph name="URL">$1<ex>https://www.example-url.com/</ex></ph> in a new tab in DAF Browser.
+         </message>
+       </if>
+ 
+       <!-- Password manager onboarding strings -->
+       <message name="IDS_PASSWORD_MANAGER_ONBOARDING_DETAILS_C" desc="The explanation text that is shown below the title in the password manager onboarding dialog.">
+-        Chromium lets you know if your passwords are ever compromised
++        DAF Browser lets you know if your passwords are ever compromised
+       </message>
+       <message name="IDS_PASSWORD_MANAGER_TITLE_BRAND" desc="The product name used in the title of the password bubble." translateable="false">
+-        Chromium
++        DAF Browser
+       </message>
+       <message name="IDS_PASSWORD_BUBBLES_PASSWORD_MANAGER_LINK_TEXT_SAVING_ON_DEVICE" desc="The text of the Google Password Manager links displayed on Password Manager bubbles footer when the credentials are stored only locally.">
+         Password Manager
+@@ -667,76 +667,76 @@ Chromium is unable to recover your settings.
+       </message>
+       <if expr="is_macosx">
+       <message name="IDS_PASSWORDS_AUTHENTICATION_PROMPT_PREFIX" desc="Text shown in the beginning of the OS-level user authentication prompt before performing a seneitive operation such as show passwords in plain text.">
+-          Chromium is trying to <ph name="AUTHENTICATION_PURPOSE">$1<ex>show passwords</ex></ph>
++          DAF Browser is trying to <ph name="AUTHENTICATION_PURPOSE">$1<ex>show passwords</ex></ph>
+         </message>
+       </if>
+       <if expr="is_win">
+         <message name="IDS_PASSWORDS_PAGE_AUTHENTICATION_PROMPT" desc="Text for the dialog box that prompts the user for their OS account password before revealing plaintext passwords on the password page.">
+-          Chromium is trying to show passwords. Type your Windows password to allow this.
++          DAF Browser is trying to show passwords. Type your Windows password to allow this.
+         </message>
+         <message name="IDS_PASSWORDS_PAGE_COPY_AUTHENTICATION_PROMPT" desc="Text for the dialog box that prompts the user for their OS account password before copying plaintext passwords into the clipboard.">
+-          Chromium is trying to copy passwords. Type your Windows password to allow this.
++          DAF Browser is trying to copy passwords. Type your Windows password to allow this.
+         </message>
+         <message name="IDS_PASSWORDS_PAGE_EDIT_AUTHENTICATION_PROMPT" desc="Text for the dialog box that prompts the user for their OS account password before editing plaintext passwords on the password page.">
+-          Chromium is trying to edit passwords. Type your Windows password to allow this.
++          DAF Browser is trying to edit passwords. Type your Windows password to allow this.
+         </message>
+         <message name="IDS_PASSWORDS_PAGE_EXPORT_AUTHENTICATION_PROMPT" desc="Text for the dialog box that prompts the user for their OS account password before exporting passwords to a file.">
+-          Chromium wants to export your passwords. Type your Windows password to allow this.
++          DAF Browser wants to export your passwords. Type your Windows password to allow this.
+         </message>
+         <message name="IDS_PASSWORDS_PAGE_DELETE_ALL_DATA_AUTHENTICATION_PROMPT" desc="Text for the dialog box that prompts the user for their OS account password before deleting all data from Google Password Manager.">
+-          Chromium wants to delete your Password Manager data. Type your Windows password to allow this.
++          DAF Browser wants to delete your Password Manager data. Type your Windows password to allow this.
+         </message>
+         <message name="IDS_PASSWORDS_PAGE_IMPORT_AUTHENTICATION_PROMPT" desc="Text for the dialog box that prompts the user for their OS account password before overriding passwords during Import.">
+-          Chromium is trying to replace existing passwords. Type your Windows password to allow this.
++          DAF Browser is trying to replace existing passwords. Type your Windows password to allow this.
+         </message>
+         <message name="IDS_INSTALL_HIGHER_VERSION" desc="Error displayed when higher version already exists.">
+-          This computer already has a more recent version of Chromium. If the software is not working, please uninstall Chromium and try again.
++          This computer already has a more recent version of DAF Browser. If the software is not working, please uninstall DAF Browser and try again.
+         </message>
+         <message name="IDS_INSTALL_FAILED" desc="Error displayed if installation fails due to some unknown error.">
+-          Installation failed due to unspecified error. If Chromium is currently running, please close it and try again.
++          Installation failed due to unspecified error. If DAF Browser is currently running, please close it and try again.
+         </message>
+         <message name="IDS_SAME_VERSION_REPAIR_FAILED" desc="Error displayed if installation fails due to Chrome running.">
+-          Can not install the same Chromium version that is currently running. Please close Chromium and try again.
++          Can not install the same DAF Browser version that is currently running. Please close DAF Browser and try again.
+         </message>
+         <message name="IDS_INSTALL_OS_NOT_SUPPORTED" desc="Error displayed if OS is not supported">
+-          Chromium requires Windows 10 or higher.
++          DAF Browser requires Windows 10 or higher.
+         </message>
+         <message name="IDS_INSTALL_OS_ERROR" desc="Error displayed when any Windows API call fails and we do not have more specific information.">
+-          An operating system error occurred during installation. Please download Chromium again.
++          An operating system error occurred during installation. Please download DAF Browser again.
+         </message>
+         <message name="IDS_INSTALL_SINGLETON_ACQUISITION_FAILED" desc="Error displayed when the installer cannot run because another installer is already running.">
+-          Another operation on Chromium is in progress. Please try again later.
++          Another operation on DAF Browser is in progress. Please try again later.
+         </message>
+         <message name="IDS_INSTALL_TEMP_DIR_FAILED" desc="Error displayed when we fail to create temporary directory during installation.">
+           The installer couldn't create a temporary directory. Please check for free disk space and permission to install software.
+         </message>
+         <message name="IDS_INSTALL_UNCOMPRESSION_FAILED" desc="Error when when we can not uncompress installation archive.">
+-          The installer failed to uncompress archive. Please download Chromium again.
++          The installer failed to uncompress archive. Please download DAF Browser again.
+         </message>
+         <message name="IDS_INSTALL_INVALID_ARCHIVE" desc="Error displayed when we can not open the installation archive.">
+-          The installer archive is corrupted or invalid. Please download Chromium again.
++          The installer archive is corrupted or invalid. Please download DAF Browser again.
+         </message>
+         <message name="IDS_INSTALL_INSUFFICIENT_RIGHTS" desc="Error displayed when a non admin user tries to attempt system level install/uninstall.">
+           You do not have appropriate rights for system-level install. Try running the installer again as Administrator.
+         </message>
+         <message name="IDS_INSTALL_EXISTING_VERSION_LAUNCHED" desc="A message shown to users who try to install Chrome in their user profile directory when their computer already has Chrome installed for all users. In this case, the installer silently launches the existing version of Chrome for all users rather than installing a second version of Chrome.">
+-          Chromium is already installed for all users on your computer.
++          DAF Browser is already installed for all users on your computer.
+         </message>
+         <message name="IDS_ELEVATION_SERVICE_DESCRIPTION"
+                  desc="The description of the Windows elevation service. Displayed in the Windows Services management console.">
+-          Provides elevated privileges for <ph name="BROWSER_NAME">$1<ex>Chromium</ex></ph>.
++          Provides elevated privileges for <ph name="BROWSER_NAME">$1<ex>DAF Browser</ex></ph>.
+         </message>
+         <message name="IDS_TRACING_SERVICE_DESCRIPTION"
+                  desc="The description of the Windows system tracing service. Displayed in the Windows Services management console.">
+-          Provides system tracing services for <ph name="BROWSER_NAME">$1<ex>Chromium</ex></ph>. If this service is disabled, performance traces created by the browser will not include system-wide events such as context switch and ready thread events.
++          Provides system tracing services for <ph name="BROWSER_NAME">$1<ex>DAF Browser</ex></ph>. If this service is disabled, performance traces created by the browser will not include system-wide events such as context switch and ready thread events.
+         </message>
+       </if>
+       <if expr="not is_android">
+         <message name="IDS_PASSWORD_MANAGER_IMPORT_DIALOG_TITLE" desc="The title of the file selection dialog for importing passwords">
+-          Import Passwords To Chromium
++          Import Passwords To DAF Browser
+         </message>
+         <message name="IDS_PASSWORD_MANAGER_EXPORT_DIALOG_TITLE" desc="The title of the file selection dialog for exporting passwords">
+-          Export Passwords From Chromium
++          Export Passwords From DAF Browser
+         </message>
+       </if>
+       <!-- Options Dialog -->
+@@ -3213,7 +3213,7 @@ Chromium is unable to recover your settings.
+       </message>
+       <message name="IDS_DEFAULT_SEARCH_ENGINE_RESET_NOTIFICATION_BODY"
+          desc="Body text of the notification shown when Chromium resets the default search engine, explaining that a change from outside Chromium was detected.">
+-        Your default search engine was changed from outside of Chromium. To protect you, Chromium reset it.
++        Your default search engine was changed from outside of DAF Browser. To protect you, DAF Browser reset it.
+       </message>
+       <message name="IDS_DEFAULT_SEARCH_ENGINE_RESET_NOTIFICATION_GOT_IT_BUTTON"
+          desc="Label for the 'Got it' button in the default search engine reset notification, which dismisses the UI.">
+diff --git a/chrome/app/theme/chromium/BRANDING b/chrome/app/theme/chromium/BRANDING
+index f8363d5..7e1eb3c 100644
+--- a/chrome/app/theme/chromium/BRANDING
++++ b/chrome/app/theme/chromium/BRANDING
+@@ -1,10 +1,10 @@
+-COMPANY_FULLNAME=The Chromium Authors
+-COMPANY_SHORTNAME=The Chromium Authors
+-PRODUCT_FULLNAME=Chromium
+-PRODUCT_SHORTNAME=Chromium
+-PRODUCT_INSTALLER_FULLNAME=Chromium Installer
+-PRODUCT_INSTALLER_SHORTNAME=Chromium Installer
+-COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Chromium Authors. All rights reserved.
+-MAC_BUNDLE_ID=org.chromium.Chromium
++COMPANY_FULLNAME=HyperDAF
++COMPANY_SHORTNAME=HyperDAF
++PRODUCT_FULLNAME=DAF Browser
++PRODUCT_SHORTNAME=DAF Browser
++PRODUCT_INSTALLER_FULLNAME=DAF Browser Installer
++PRODUCT_INSTALLER_SHORTNAME=DAF Browser Installer
++COPYRIGHT=Copyright @LASTCHANGE_YEAR@ HyperDAF. All rights reserved.
++MAC_BUNDLE_ID=com.hyperdaf.DAFBrowser
+ MAC_CREATOR_CODE=Cr24
+ MAC_TEAM_ID=
