@@ -1,0 +1,10 @@
+# DAF Browser — line-ending rules.
+#
+# The staged build applies daf-patches/*.patch with `git apply` on a
+# Windows runner. A CRLF patch cannot apply to LF Chromium files:
+# run #17 (8 Dec 2026) failed at "patch failed:
+# chrome/app/chromium_strings.grd:294" for exactly this reason — the
+# repo had no .gitattributes, so Git for Windows (core.autocrlf=true)
+# checked the patches out with CRLF line endings. Force LF so every
+# checkout, on any platform, keeps the patches applicable.
+*.patch text eol=lf
