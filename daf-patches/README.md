@@ -211,6 +211,44 @@ target files are LF on the runner — the patch side was the problem.)
 - No `.patch` file changed in this fix — the patches were already
   right for 147.0.7727.101.
 
+## Run #20 fix — stylelint: dashboard CSS formatting (9–10 Dec 2026)
+
+Run #20 (stage 3, resumed from run #19) failed in the Compile step
+after 30m: `//chrome/browser/resources/new_tab_page:lint_css` failed.
+Chromium's stylelint reported 649 errors, all in
+`gen/.../preprocessed/daf_dashboard.css` — this is a CSS *formatting*
+failure, not a code bug: no C++ compile error appears anywhere in the
+log. The dashboard CSS was written mostly as single-line rules with
+no blank lines between rules, which Chromium's lint config
+(`ui/webui/resources/tools/stylelint.config_base.mjs`) forbids
+(`@stylistic/declaration-block-semicolon-newline-after`,
+`rule-empty-line-before`, plus `string-quotes: single` and
+`color-hex-length: short`).
+
+**Fix (this round):** `03-daf-dashboard.patch` regenerated with
+`daf_dashboard.css` reformatted to Chromium style — one declaration
+per line, blank line before each rule, 2-space indent, single quotes,
+`#ffffff` → `#fff` (277 → 1,233 lines). Formatting only: a PostCSS
+AST comparison of old vs new CSS shows 0 differences in selectors,
+properties, values (after the two linter-mandated cosmetic
+normalizations), comments, and rule order.
+
+**Verification:** real stylelint 17.0.0 + `@stylistic/stylelint-plugin`
+5.0.0 (the exact versions Chromium 147 pins) with Chromium's exact
+config from 147.0.7727.101 — the old file reproduces the failure
+exactly (649 errors, 0 warnings), the new file reports 0 problems,
+and the CSS as it sits in the fully applied tree also reports 0
+problems. Patch regeneration proven by control: regenerating with
+the old CSS reproduces the old patch byte-for-byte; the new patch
+differs from the old one only in the `daf_dashboard.css` section
+(new blob `6e82bfe`), and `git apply --check` passes with the applied
+tree byte-identical to `work/stage/`.
+
+**Lesson for future dashboard CSS:** write it in Chromium lint style
+from the start (multi-line rules, blank line before each rule,
+single quotes) — the staged build runs `lint_css` on every new-tab
+page build, so any new CSS file must pass stylelint before pushing.
+
 ## NOT verified (needs the staged build)
 
 - No local Chromium source tree exists, so the patches have never
