@@ -249,11 +249,32 @@ and native ad/tracker blocking.
   649 errors, new file **0 problems**; patch 03 regenerated (518,409
   bytes, only the CSS section differs — control proof: regenerating
   with old CSS reproduces the old patch byte-for-byte).
-- **Not done:** Phase 1 build (stage 3 retry resuming from run #19's
-  artifact, BEFORE it expires ~13 Dec), Phase 2 features, Store listing.
-- **Next step:** push regenerated patch 03 + WORKFLOW-NOTES.md item 13 +
-  daf-patches/README.md, then dispatch stage 3 resuming from run #19
-  (48109144053) and monitor it.
+- **Run #21 (stage 3 retry) FAILED 10 Dec 2026, ~10:57 PKT (26m 19s):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48480065593
+  (commit 06013b6) — step "Apply DAF patches" failed in 1s: 01 + 02
+  skipped as already applied, 03 FAILED (`BUILD.gn:22`,
+  `new_tab_page.gni:10`, `new_tab_page_ui.cc:767`,
+  `build_webui.gni:154` "patch does not apply" + 8 "already exists"
+  for new files), 04 never reached. Root cause (proven by exact
+  reproduction of the old step logic): the restored tree held the OLD
+  patch 03; the run #17 skip-check only recognises an IDENTICAL patch,
+  never a CHANGED one. (A monitor report claimed "daf-css.patch /
+  browser_view.cc" — WRONG, no such patch/file; job log is the
+  evidence.) Fix (10 Dec 2026): workflow patch step is now
+  revert-then-apply — per patch: skip if identical, apply if fresh,
+  else revert the OLD version from repo history (resume-base commit via
+  `gh api` head SHA; checkout now `fetch-depth: 0`) and apply the new
+  one; any unexplained state fails loudly and a failed apply restores
+  the old version. Proven in simulation on authentic 147.0.7727.101
+  baselines: old logic reproduces run #21 line-for-line; new logic on
+  the old-patched tree exits 0 with all 32 files byte-identical to
+  `work/stage/`; fresh-tree and same-version-resume paths also pass.
+- **Not done:** Phase 1 build (stage 3 retry #2 resuming from run #19's
+  artifact, BEFORE it expires ~13 Dec 03:17 PKT), Phase 2 features,
+  Store listing.
+- **Next step:** push the workflow fix + WORKFLOW-NOTES.md item 14 +
+  daf-patches/README.md, then dispatch stage 3 again resuming from run
+  #19 (48109144053) and monitor it.
       
 ## 5. Where everything lives
 
