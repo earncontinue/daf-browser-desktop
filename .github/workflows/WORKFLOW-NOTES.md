@@ -191,6 +191,44 @@ Check these on the first run and record the answers in the changelog:
    (expires ~13 Dec 2026) — do NOT restart from stage 1, and do NOT
    re-run stage 3 without the fix (it fails the same way).
 
+14. **Run #21 patch-apply failure — CHANGED patch on a patched tree,
+   NOT a bad patch (10 Dec 2026).** Stage 3 retry (run #21, resuming
+   from run #19) failed in step 10 ("Apply DAF patches", 26m) at
+   `03-daf-dashboard.patch`: `patch failed: .../BUILD.gn:22`,
+   `.../new_tab_page.gni:10`, `.../new_tab_page_ui.cc:767`,
+   `.../build_webui.gni:154` ("patch does not apply") plus
+   "already exists in working directory" for the 8 new files
+   (daf_dashboard.css/html/ts, daf_logo.png, 4 woff2). 01 and 02
+   skipped correctly ("Already applied"), 04 never reached; gn gen
+   and compile never ran, no artifact. Root cause: the restored tree
+   already held the OLD patch 03 (commit 45527f4), and the new patch
+   03 (commit 06013b6, the stylelint reformat) differs only in the
+   CSS content — so the run #17 idempotency check
+   (`git apply --check --reverse` on the NEW patch) fails (tree has
+   old CSS) and the forward apply fails too (every other hunk is
+   already applied). The check only handles an IDENTICAL patch, not
+   a CHANGED one. (A monitor report blamed a "daf-css.patch" on
+   `browser_view.cc` — no such patch file exists and no patch
+   touches that file; the job log above is the true error.) Fix: the
+   patch step is now revert-then-apply — per patch: skip if the
+   reverse-check passes (same version), apply if the forward-check
+   passes (fresh tree), else fetch the patch version at the
+   resume-base commit (head SHA of the resume run via `gh api`,
+   checkout now `fetch-depth: 0` so history exists), revert it, then
+   apply the new version; any state it cannot explain fails loudly
+   with the patch named, and a failed new apply restores the old
+   version before exiting. No `.patch` file changed. Verified in
+   local simulation against authentic 147.0.7727.101 baselines (all
+   22 modified files fetched from the chromium mirror): the OLD step
+   reproduces run #21's failure line-for-line (same files, same
+   line numbers); the NEW step exits 0 on the changed-patch resume
+   (01/02 skip, 03 reverts + applies, 04 skips) with the tree
+   byte-identical to `work/stage/` (all 32 files), and also passes
+   the fresh-tree and same-version-resume paths. Recovery:
+   re-dispatch stage 3 resuming from run #19's build-artifact
+   (expires ~13 Dec 2026 ~03:17 PKT) — do NOT restart from stage 1,
+   and do NOT re-run stage 3 without this fix.
+
 ## Open questions
 
 - Artifact-storage enforcement for public repos (see checklist item 2).

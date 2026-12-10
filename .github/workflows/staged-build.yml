@@ -109,10 +109,14 @@ jobs:
 
       # 2. The DAF repo itself (branding, patches, docs). Small checkout —
       # the Chromium source is never vendored in this repo.
+      # Full history (fetch-depth: 0): the patch step reverts an older
+      # patch version from history when a patch changed between stages
+      # (run #21) — a shallow checkout has no history to revert from.
       - name: Check out DAF repo
         uses: actions/checkout@v4
         with:
           path: daf-repo
+          fetch-depth: 0
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v6
@@ -203,12 +207,39 @@ jobs:
       # below as defence in depth. The step is also idempotent: resume
       # stages restore a tree that already has the patches, so applied
       # patches are skipped instead of failing the run.
+      # Run #21 (10 Dec 2026) failed here too, for the opposite reason:
+      # a patch had CHANGED since the resumed tree was built (patch 03
+      # was reformatted for run #20's stylelint fix), so the tree held
+      # the OLD version. The reverse-check on the NEW patch fails
+      # (tree has old CSS), and the forward apply fails too (every
+      # other hunk is already applied) — "patch does not apply" on
+      # BUILD.gn, new_tab_page.gni, new_tab_page_ui.cc, build_webui.gni
+      # plus "already exists" for the 8 new files. The fix below is
+      # revert-then-apply: when a patch applies neither forward nor
+      # reverse, fetch its version at the resume-base commit from repo
+      # history, revert that, then apply the new version. Any state
+      # this cannot explain fails loudly with the patch named — the
+      # step never silently skips or leaves a half-applied tree.
       - name: Apply DAF patches
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -d "$GITHUB_WORKSPACE/daf-repo/daf-patches" ] && [ -n "$(ls -A "$GITHUB_WORKSPACE/daf-repo/daf-patches" 2>/dev/null)" ]; then
             echo "Applying DAF patches..."
             cd /d/daf-browser/build/src
+            # Resolve the resume-base commit once: the head SHA of the
+            # run whose artifact this stage resumes from. Only needed
+            # to revert an older patch version (run #21 fix below).
+            RESUME_BASE_SHA=""
+            if [ -n "$RESUME_RUN_ID" ]; then
+              RESUME_BASE_SHA="$(gh api "repos/${{ github.repository }}/actions/runs/$RESUME_RUN_ID" --jq '.head_sha' 2>/dev/null)" || { echo "FATAL: could not resolve head SHA of resume run $RESUME_RUN_ID — cannot revert older patch versions."; exit 1; }
+              if [ -z "$RESUME_BASE_SHA" ]; then
+                echo "FATAL: resume run $RESUME_RUN_ID returned an empty head SHA."
+                exit 1
+              fi
+              echo "Resume base commit: $RESUME_BASE_SHA"
+            fi
             for p in "$GITHUB_WORKSPACE"/daf-repo/daf-patches/*.patch; do
               # Normalise line endings: a CRLF patch cannot apply to LF
               # Chromium files (run #17). .gitattributes should already
@@ -216,9 +247,42 @@ jobs:
               sed -i 's/\r$//' "$p"
               if git apply --check --reverse "$p" 2>/dev/null; then
                 echo "Already applied, skipping: $p"
-              else
+              elif git apply --check "$p" 2>/dev/null; then
                 echo "Applying $p"
-                git apply "$p"
+                git apply "$p" || { echo "FATAL: $p passed --check but failed to apply."; exit 1; }
+              elif [ -n "$RESUME_BASE_SHA" ]; then
+                # Changed patch on a patched tree (run #21): the tree
+                # holds an older version of this patch. Revert the old
+                # version (from repo history at the resume-base commit),
+                # then apply the new one.
+                old_patch="$(mktemp)"
+                if git -C "$GITHUB_WORKSPACE/daf-repo" show "$RESUME_BASE_SHA:daf-patches/$(basename "$p")" > "$old_patch" 2>/dev/null; then
+                  sed -i 's/\r$//' "$old_patch"
+                  if git apply --check --reverse "$old_patch" 2>/dev/null; then
+                    echo "Reverting older version, then applying: $p"
+                    git apply --reverse "$old_patch" || { echo "FATAL: could not revert older version of $p."; rm -f "$old_patch"; exit 1; }
+                    if git apply "$p"; then
+                      echo "Applied updated patch: $p"
+                    else
+                      echo "FATAL: new version of $p failed to apply after reverting the old one — restoring old version."
+                      git apply "$old_patch" || true
+                      rm -f "$old_patch"
+                      exit 1
+                    fi
+                  else
+                    echo "FATAL: $p applies neither forward nor reverse, and its resume-base version does not reverse either — tree state unknown, refusing to continue."
+                    rm -f "$old_patch"
+                    exit 1
+                  fi
+                else
+                  echo "FATAL: $p does not apply and has no version at resume base $RESUME_BASE_SHA — tree state unknown, refusing to continue."
+                  rm -f "$old_patch"
+                  exit 1
+                fi
+                rm -f "$old_patch"
+              else
+                echo "FATAL: $p does not apply to this tree (fresh stage, no resume base) — fix the patch, do not re-run."
+                exit 1
               fi
             done
           else
