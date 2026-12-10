@@ -165,6 +165,32 @@ Check these on the first run and record the answers in the changelog:
    the run. Recovery: re-dispatch run #18 as stage 1 (fresh start —
    run #17 uploaded nothing).
 
+13. **Run #20 stylelint failure — daf_dashboard.css formatting, NOT a
+   code bug (9 Dec 2026).** Stage 3 failed in step 12 ("Compile
+   (time-boxed)", 30m): the `//chrome/browser/resources/new_tab_page:
+   lint_css` target failed — Chromium's stylelint reported 649 errors,
+   all in the generated `daf_dashboard.css` (lines ~14–275), rules
+   `@stylistic/declaration-block-semicolon-newline-after` and
+   `rule-empty-line-before`. No C++ error anywhere in the log; the
+   build stopped at 1,218/37,827 steps. Root cause: the dashboard CSS
+   was written mostly as single-line rules (`* { box-sizing:
+   border-box; }`, no blank lines between rules), which Chromium's
+   lint config forbids. Fix: `03-daf-dashboard.patch` regenerated
+   with the CSS reformatted to Chromium style (one declaration per
+   line, blank line before each rule, single quotes, `#ffffff` →
+   `#fff`) — formatting only, no selector/property/value changed
+   (verified by AST comparison, 0 diffs). Verified locally with the
+   real stylelint 17.0.0 + `@stylistic/stylelint-plugin` 5.0.0 and
+   Chromium's exact `stylelint.config_base.mjs` from 147.0.7727.101:
+   the old file reproduces exactly 649 errors, the new file reports
+   0 problems; the regenerated patch was proven by control
+   (regenerating with the old CSS reproduces the old patch
+   byte-for-byte), and the new patch `git apply --check` passes with
+   the applied tree byte-identical to `work/stage/`. Recovery:
+   re-dispatch stage 3 resuming from run #19's build-artifact
+   (expires ~13 Dec 2026) — do NOT restart from stage 1, and do NOT
+   re-run stage 3 without the fix (it fails the same way).
+
 ## Open questions
 
 - Artifact-storage enforcement for public repos (see checklist item 2).
