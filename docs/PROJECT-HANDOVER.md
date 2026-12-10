@@ -223,11 +223,37 @@ and native ad/tracker blocking.
   (`git apply --check --reverse` skips already-applied patches — also
   fixes a latent bug: resume stages restore an already-patched tree).
   WORKFLOW-NOTES.md item 12 + daf-patches/README.md updated.
-- **Not done:** Phase 1 build (run #18 stage 1 fresh, to be dispatched
-  after the CRLF fix is pushed), Phase 2 features, Store listing.
-- **Next step:** push the CRLF fix (.gitattributes, workflow,
-  WORKFLOW-NOTES.md, daf-patches/README.md, brand_strings.py), then
-  dispatch run #18 as fresh stage 1 and monitor it.
+- **Run #18 (Phase 1 stage 1) SUCCEEDED 8 Dec 2026, ~21:41 PKT (5h 29m):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48047418011
+  (commit 0ba3678). CRLF fix WORKED — "Apply DAF patches" passed in 1s
+  (all 4 patches clean), gn gen passed, compile timed out as designed
+  (124), build-artifact uploaded (31 GB, sha256 e25ffbdd…). **Stage 2
+  auto-dispatched as run #19 (48109144053).**
+- **Run #19 (stage 2) SUCCEEDED 9 Dec 2026, ~03:18 PKT:**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48109144053
+  — build-artifact 31.1 GB (33,430,752,037 bytes, sha256 a0195eba…,
+  artifact ID 16222534434), retention 4 days, **expires ~13 Dec 2026
+  ~03:17 PKT**. Stage 3 auto-dispatched as run #20.
+- **Run #20 (stage 3) FAILED 9 Dec 2026, ~03:49 PKT (30m 1s):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48175009836
+  — NOT a timeout, a real build error: the `lint_css` target failed —
+  Chromium stylelint found **649 errors, all in
+  `daf_dashboard.css`** (single-line rules, no blank lines between
+  rules; rules `declaration-block-semicolon-newline-after`,
+  `rule-empty-line-before`, plus `string-quotes: single`,
+  `color-hex-length: short`). No C++ error. Build stopped at
+  1,218/37,827 steps. No artifact. Fix (10 Dec 2026): CSS reformatted
+  to Chromium style (277 → 1,233 lines, formatting only — PostCSS AST
+  comparison shows 0 selector/property/value changes), real stylelint
+  17.0.0 with Chromium's verbatim config: old file reproduces exactly
+  649 errors, new file **0 problems**; patch 03 regenerated (518,409
+  bytes, only the CSS section differs — control proof: regenerating
+  with old CSS reproduces the old patch byte-for-byte).
+- **Not done:** Phase 1 build (stage 3 retry resuming from run #19's
+  artifact, BEFORE it expires ~13 Dec), Phase 2 features, Store listing.
+- **Next step:** push regenerated patch 03 + WORKFLOW-NOTES.md item 13 +
+  daf-patches/README.md, then dispatch stage 3 resuming from run #19
+  (48109144053) and monitor it.
       
 ## 5. Where everything lives
 
