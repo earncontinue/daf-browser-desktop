@@ -249,6 +249,28 @@ from the start (multi-line rules, blank line before each rule,
 single quotes) — the staged build runs `lint_css` on every new-tab
 page build, so any new CSS file must pass stylelint before pushing.
 
+## Run #21 fix — changed patch on a patched tree (10 Dec 2026)
+
+Run #21 (stage 3 retry, resuming from run #19) failed in "Apply DAF
+patches" on `03-daf-dashboard.patch` — NOT because the patch is bad:
+the restored tree already held the OLD patch 03, and this patch
+differs from it only in `daf_dashboard.css` (the stylelint reformat).
+The old skip check (`git apply --check --reverse` on the NEW patch)
+cannot see a changed patch, so the step tried a forward apply and
+failed on every already-applied hunk. No `.patch` file changed in
+this fix — the fix is in `.github/workflows/staged-build.yml`: the
+patch step is now revert-then-apply (skip if identical, apply if
+fresh, else revert the version at the resume-base commit from repo
+history and apply the new one; anything unexplained fails loudly).
+Verified in local simulation against authentic 147.0.7727.101 files:
+the old step reproduces run #21's failure exactly, the new step
+exits 0 and leaves the tree byte-identical to `work/stage/`.
+
+**Lesson for future patch changes:** any patch edit must survive a
+resume from an older tree — the workflow now handles that, but a
+changed patch still needs its own re-dispatch test before relying
+on the chain.
+
 ## NOT verified (needs the staged build)
 
 - No local Chromium source tree exists, so the patches have never
