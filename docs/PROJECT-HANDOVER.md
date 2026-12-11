@@ -269,12 +269,31 @@ and native ad/tracker blocking.
   baselines: old logic reproduces run #21 line-for-line; new logic on
   the old-patched tree exits 0 with all 32 files byte-identical to
   `work/stage/`; fresh-tree and same-version-resume paths also pass.
-- **Not done:** Phase 1 build (stage 3 retry #2 resuming from run #19's
-  artifact, BEFORE it expires ~13 Dec 03:17 PKT), Phase 2 features,
+- **Run #22 (stage 3 retry #2) SUCCEEDED 10 Dec 2026, ~18:47 PKT:**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48504976769
+  (commit 419c49a) — revert-then-apply fix CONFIRMED in production:
+  patch step passed, compile timed out as designed (124),
+  build-artifact uploaded (31.3 GB, sha256 e1843ef0…). Stage 4
+  auto-dispatched as run #23.
+- **Run #23 (stage 4) SUCCEEDED 11 Dec 2026, ~00:05 PKT (5h 18m):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48560086502
+  — clean timeout (124), build-artifact 31.4 GB (sha256 c336edac…,
+  expires ~15 Dec 00:01 PKT). Stage 5 auto-dispatched as run #24.
+- **Run #24 (stage 5) CANCELLED 11 Dec 2026, ~05:55 PKT (5h 50m):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48623975688
+  — NOT a build error: GitHub cancelled the job at the 350-min cap.
+  Restore took 70.6 min + extract 12.1 min, compile ran 262.8 min and
+  was killed 8 min short of its 4h 30m box; no zip/upload, 0 artifacts,
+  stage 6 not dispatched. Fix: job cap 350 → 360 min (GitHub max) +
+  compile box 14400s (4h 00m) for the retry.
+- **Not done:** Phase 1 build (stage 5 retry resuming from run #23's
+  artifact, BEFORE it expires ~15 Dec 00:01 PKT; compile box 4h 00m +
+  job cap 360 min after run #24's cap-cancel), Phase 2 features,
   Store listing.
-- **Next step:** push the workflow fix + WORKFLOW-NOTES.md item 14 +
-  daf-patches/README.md, then dispatch stage 3 again resuming from run
-  #19 (48109144053) and monitor it.
+- **Next step:** push the job-cap fix (timeout-minutes 360) +
+  WORKFLOW-NOTES.md item 15, then dispatch stage 5 again resuming
+  from run #23 (48560086502) with compile_timeout_seconds=14400 and
+  monitor it.
       
 ## 5. Where everything lives
 
