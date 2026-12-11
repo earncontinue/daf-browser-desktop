@@ -246,6 +246,33 @@ Check these on the first run and record the answers in the changelog:
    33,726,061,523 bytes, NOT expired, expires 2026-12-14T19:01:17Z
    = ~15 Dec 00:01 PKT) — do NOT restart from stage 1.
 
+16. **Run #26 stage 6 ESLint failure — unnecessary type assertions in
+   daf_dashboard.ts, NOT a code bug (11 Dec 2026).** Run 48731042282
+   failed at 495/17,678 steps in the `lint_ts` target: exactly 5
+   `@typescript-eslint/no-unnecessary-type-assertion` errors, all in
+   `daf_dashboard.ts`, no C++ error. Fix: removed the 5 unnecessary
+   `as ...` assertions (lines 235, 240, 358, 472 and the
+   `under.closest(...)` assertion at 1158) — assertion removal only,
+   no logic change; patch 03 regenerated (518,319 bytes, only the TS
+   section differs; control proof: regenerating with the old TS
+   reproduces the previous patch byte-for-byte). Verified locally with
+   Chromium 147's pinned toolchain (eslint 9.20.1,
+   @typescript-eslint 8.46.1, TypeScript 5.9.3 + lib.dom patch,
+   `tsconfig_base.json` strict flags): old file reproduces exactly 5
+   errors, new file 0 problems, `tsc --noEmit` clean. Note: the
+   transcribed build log listed the 5th error at 486:14
+   (`PHONETIC_MAP[e.key] as string`, line 488 in the file) — that
+   assertion is REQUIRED under `tsconfig_base.json`
+   (`noUncheckedIndexedAccess`: removing it is a tsc error,
+   string|undefined not assignable to string), so it was kept; the
+   faithful local reproduction flags the `closest()` assertion
+   instead, which was removed (tsc-safe either way). Recovery:
+   re-dispatch stage 6 resuming from run #25's build-artifact
+   (expires ~15 Dec 11:43 PKT) — the revert-then-apply workflow
+   handles the changed patch 03. If lint_ts still flags line 488,
+   the fix is a const-binding refactor of that lookup (behaviour
+   identical), NOT assertion removal.
+
 ## Open questions
 
 - Artifact-storage enforcement for public repos (see checklist item 2).
