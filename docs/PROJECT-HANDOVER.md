@@ -304,12 +304,20 @@ and native ad/tracker blocking.
   old file 5 errors, new file **0 problems**; tsc --noEmit clean.
   Patch 03 regenerated (518,319 bytes, only the TS section differs —
   control proof byte-for-byte).
-- **Not done:** Phase 1 build (stage 6 retry resuming from run #25's
-  artifact, BEFORE it expires ~15 Dec 11:43 PKT), Phase 2 features,
-  Store listing.
-- **Next step:** push regenerated patch 03 + WORKFLOW-NOTES.md item 16
-  + daf-patches/README.md, then dispatch stage 6 again resuming from
-  run #25 (48694146308) with compile_timeout_seconds=14400 and
+- **Run #27 (stage 6 retry) FAILED 11 Dec 2026, ~13:56 PKT (39m):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48743377866
+  (commit 1840e60) — the ~31 GB artifact download arrived truncated:
+  7-Zip extract failed "Unexpected end of archive", compile never
+  ran. The artifact on GitHub is fine (run #26 extracted the same
+  one); transient download truncation. Fix: Extract step checks the
+  7z exit code and, on failure, re-downloads the artifact once via
+  `gh run download` and extracts again.
+- **Not done:** Phase 1 build (stage 6 retry #2 resuming from run
+  #25's artifact, BEFORE it expires ~15 Dec 11:43 PKT), Phase 2
+  features, Store listing.
+- **Next step:** push the extract-retry workflow fix +
+  WORKFLOW-NOTES.md item 17, then dispatch stage 6 again resuming
+  from run #25 (48694146308) with compile_timeout_seconds=14400 and
   monitor it.
       
 ## 5. Where everything lives
