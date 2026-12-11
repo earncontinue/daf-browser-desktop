@@ -272,6 +272,21 @@ Check these on the first run and record the answers in the changelog:
    handles the changed patch 03. If lint_ts still flags line 488,
    the fix is a const-binding refactor of that lookup (behaviour
    identical), NOT assertion removal.
+17. **Run #27 stage 6 retry — truncated artifact download (11 Dec
+    2026).** The ~31 GB build-artifact download arrived truncated:
+    7-Zip extract failed with "Unexpected end of archive" (data error
+    in one .git pack file inside), compile never ran, no artifact,
+    stage 7 never dispatched. Disk space was fine (D: 157.8 GB
+    free) and the artifact on GitHub was NOT corrupt — run #26 had
+    extracted the same artifact successfully. Transient download
+    truncation. Fix: the Extract step now checks the 7z exit code;
+    on failure it deletes the partial tree + zip, re-downloads the
+    artifact once with `gh run download` (GH_TOKEN from
+    secrets.GITHUB_TOKEN) and extracts again, throwing only if the
+    second extract also fails. Worst case adds ~50 min, still inside
+    the 360-min cap with a 4h compile box. Recovery: re-dispatch
+    stage 6 resuming from run #25's build-artifact (expires ~15 Dec
+    11:43 PKT).
 
 ## Open questions
 

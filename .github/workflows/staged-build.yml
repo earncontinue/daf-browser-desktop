@@ -176,8 +176,23 @@ jobs:
       - name: Extract previous stage artifact
         if: env.RESUME_RUN_ID != ''
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           7z x D:\daf-browser\build-artifact.zip -oD:\daf-browser\build -y
+          if ($LASTEXITCODE -ne 0) {
+            # Run #27: the ~31 GB download arrived truncated ("Unexpected
+            # end of archive") and the whole stage died. The artifact on
+            # GitHub was fine (run #26 extracted the same one). Re-download
+            # once and retry before giving up.
+            Write-Host "Extract failed (exit $LASTEXITCODE) - likely a truncated download. Re-downloading the artifact once and retrying."
+            Remove-Item -Recurse -Force D:\daf-browser\build -ErrorAction SilentlyContinue
+            Remove-Item -Force D:\daf-browser\build-artifact.zip -ErrorAction SilentlyContinue
+            gh run download $env:RESUME_RUN_ID --repo $env:GITHUB_REPOSITORY --name build-artifact --dir D:\daf-browser
+            if ($LASTEXITCODE -ne 0) { throw 'Artifact re-download failed.' }
+            7z x D:\daf-browser\build-artifact.zip -oD:\daf-browser\build -y
+            if ($LASTEXITCODE -ne 0) { throw "Extract failed again (exit $LASTEXITCODE) after re-download - the artifact itself may be corrupt." }
+          }
           if (-not (Test-Path D:\daf-browser\build\src)) { throw 'Restored tree has no build/src — wrong artifact or corrupt download.' }
 
       # 5b. Fresh start: fetch Chromium with no history (~1-2 GB download,
