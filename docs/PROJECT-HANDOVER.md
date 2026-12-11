@@ -286,13 +286,30 @@ and native ad/tracker blocking.
   was killed 8 min short of its 4h 30m box; no zip/upload, 0 artifacts,
   stage 6 not dispatched. Fix: job cap 350 → 360 min (GitHub max) +
   compile box 14400s (4h 00m) for the retry.
-- **Not done:** Phase 1 build (stage 5 retry resuming from run #23's
-  artifact, BEFORE it expires ~15 Dec 00:01 PKT; compile box 4h 00m +
-  job cap 360 min after run #24's cap-cancel), Phase 2 features,
+- **Run #25 (stage 5 retry) SUCCEEDED 11 Dec 2026, ~11:47 PKT:**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48694146308
+  (commit 7f9288a) — cap 360 + 4h compile box fix CONFIRMED: clean
+  timeout (124), build-artifact 31.5 GB (expires ~15 Dec 11:43 PKT).
+  Stage 6 auto-dispatched as run #26.
+- **Run #26 (stage 6) FAILED 11 Dec 2026, ~12:25 PKT (38m 13s):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48731042282
+  — compile 14.4 min, then the `lint_ts` target failed: ESLint found
+  **5 errors in `daf_dashboard.ts`**, all
+  `@typescript-eslint/no-unnecessary-type-assertion`. No C++ error.
+  Fix (11 Dec 2026): 5 assertions removed (lines 235, 240, 358, 472,
+  1158 — local reproduction with Chromium 147's pinned eslint
+  9.20.1/@typescript-eslint 8.46.1/TS 5.9.3 reproduces exactly 5
+  errors; the transcribed log's "486" line does not reproduce and
+  removing that assertion breaks tsc, so it stays). Real ESLint:
+  old file 5 errors, new file **0 problems**; tsc --noEmit clean.
+  Patch 03 regenerated (518,319 bytes, only the TS section differs —
+  control proof byte-for-byte).
+- **Not done:** Phase 1 build (stage 6 retry resuming from run #25's
+  artifact, BEFORE it expires ~15 Dec 11:43 PKT), Phase 2 features,
   Store listing.
-- **Next step:** push the job-cap fix (timeout-minutes 360) +
-  WORKFLOW-NOTES.md item 15, then dispatch stage 5 again resuming
-  from run #23 (48560086502) with compile_timeout_seconds=14400 and
+- **Next step:** push regenerated patch 03 + WORKFLOW-NOTES.md item 16
+  + daf-patches/README.md, then dispatch stage 6 again resuming from
+  run #25 (48694146308) with compile_timeout_seconds=14400 and
   monitor it.
       
 ## 5. Where everything lives
