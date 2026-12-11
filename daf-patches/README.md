@@ -271,6 +271,34 @@ resume from an older tree — the workflow now handles that, but a
 changed patch still needs its own re-dispatch test before relying
 on the chain.
 
+## Run #26 fix — ESLint: unnecessary type assertions (11 Dec 2026)
+
+Run #26 (stage 6, auto-dispatched from run #25) failed in the
+`lint_ts` target: exactly 5
+`@typescript-eslint/no-unnecessary-type-assertion` errors, all in
+`daf_dashboard.ts`, no C++ error. Fix: removed the 5 unnecessary
+`as ...` assertions (lines 235, 240, 358, 472 and the
+`under.closest(...)` assertion) — assertion removal only, no logic
+or behaviour change. Patch 03 regenerated (518,319 bytes; only the
+TS section differs — control proof: regenerating with the old TS
+reproduces the previous patch byte-for-byte; `git apply --check`
+passes on the 147.0.7727.101 baseline and the applied tree
+byte-matches `work/stage/` for all 12 files).
+
+Verified locally with Chromium 147's pinned toolchain (eslint
+9.20.1, @typescript-eslint 8.46.1, TypeScript 5.9.3 +
+`@types/trusted-types` 2.0.7, Chromium's lib.dom patch,
+`tsconfig_base.json` strict flags incl. `noUncheckedIndexedAccess`):
+old file reproduces exactly 5 errors, new file **0 problems**,
+`tsc --noEmit` clean. Honesty note: the transcribed build log put
+the 5th error at 486:14 (`PHONETIC_MAP[e.key] as string`, line 488
+in the file); that assertion is required under `tsconfig_base.json`
+(removing it is a tsc error), so it stays — the faithful local
+reproduction flags the `closest()` assertion instead, removed here
+(tsc-safe either way). If the retry's lint_ts still flags line 488,
+the fix is a const-binding refactor of that lookup, not assertion
+removal.
+
 ## NOT verified (needs the staged build)
 
 - No local Chromium source tree exists, so the patches have never
