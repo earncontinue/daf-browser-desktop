@@ -70,8 +70,13 @@ jobs:
   build-stage:
     name: Stage ${{ inputs.stage || 1 }} (Windows x64)
     runs-on: windows-2022
-    # 350 minutes: under the 6-hour hosted cap, with margin for artifact upload.
-    timeout-minutes: 350
+    # 360 minutes: the GitHub-hosted maximum. Run #24 (stage 5, 11 Dec
+    # 2026) was cancelled at the old 350-minute cap: artifact restore
+    # alone took 70.6 min + extract 12.1 min, so compile (4h 30m box)
+    # was killed at 4h 22m, 8 min short, with no zip/upload/dispatch.
+    # The compile box for slow-restore retries is 14400s (4h 00m), so
+    # worst case 87 + 240 + 15 = 342 min fits under this cap.
+    timeout-minutes: 360
     env:
       STAGE_NUMBER: ${{ inputs.stage || 1 }}
       RESUME_RUN_ID: ${{ inputs.resume_run_id || '' }}

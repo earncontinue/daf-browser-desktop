@@ -229,6 +229,23 @@ Check these on the first run and record the answers in the changelog:
    (expires ~13 Dec 2026 ~03:17 PKT) — do NOT restart from stage 1,
    and do NOT re-run stage 3 without this fix.
 
+15. **Run #24 stage 5 CANCELLED at the job cap — slow restore, NOT a
+   build error (11 Dec 2026, ~05:55 PKT).** Run 48623975688 ran 5h 50m
+   and GitHub cancelled it at the 350-minute job cap. Step times (API):
+   restore previous artifact 70.6 min + extract 12.1 min + setup ~4
+   min, then compile ran 262.8 min and was killed 8 min short of its
+   4h 30m box; zip/upload/dispatch never ran, 0 artifacts, stage 6
+   not dispatched. Patches + gn gen both PASSED. Worst-case maths:
+   87 (restore+setup) + 270 (compile) + 15 (zip) = 372 min > 350 cap,
+   so the stage could not fit even if compile had finished. Fix:
+   job `timeout-minutes` 350 → 360 (GitHub-hosted maximum) and retry
+   stage 5 with compile box 14400s (4h 00m): worst case
+   87 + 240 + 15 = 342 min < 360. The 14400s box propagates to later
+   stages through the auto-dispatch inputs. Recovery: re-dispatch
+   stage 5 resuming from run #23's build-artifact (48560086502,
+   33,726,061,523 bytes, NOT expired, expires 2026-12-14T19:01:17Z
+   = ~15 Dec 00:01 PKT) — do NOT restart from stage 1.
+
 ## Open questions
 
 - Artifact-storage enforcement for public repos (see checklist item 2).
