@@ -312,12 +312,30 @@ and native ad/tracker blocking.
   one); transient download truncation. Fix: Extract step checks the
   7z exit code and, on failure, re-downloads the artifact once via
   `gh run download` and extracts again.
-- **Not done:** Phase 1 build (stage 6 retry #2 resuming from run
-  #25's artifact, BEFORE it expires ~15 Dec 11:43 PKT), Phase 2
-  features, Store listing.
-- **Next step:** push the extract-retry workflow fix +
-  WORKFLOW-NOTES.md item 17, then dispatch stage 6 again resuming
-  from run #25 (48694146308) with compile_timeout_seconds=14400 and
+- **Run #28 (stage 6 retry #2) SUCCEEDED 11 Dec 2026, ~21:16 PKT:**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48772427050
+  (commit c0f8a3e) — clean timeout (124, compile full 4h box),
+  build-artifact 34.1 GB (expires ~15 Dec 21:16 PKT). Extract-retry
+  fix worked. Stage 7 auto-dispatched as run #29.
+- **Run #29 (stage 7) FAILED 11 Dec 2026, ~23:49 PKT (2h 23m):**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/48824997063
+  — real C++ error at 1,580/8,634 steps: `daf_color_mixer.cc`,
+  19 errors "no viable overloaded '='" — `ui::ColorRecipe` was
+  incomplete (`color_mixer.h` only forward-declares it; the
+  definition is in `ui/color/color_recipe.h`, which our .cc never
+  included). Latent patch bug — the target was first built at
+  stage 7. Fix (12 Dec 2026): one include added
+  (`#include "ui/color/color_recipe.h"`, stock
+  `chrome_color_mixer.cc` pattern); g++ syntax-only vs real
+  147.0.7727.101 headers: old file reproduces the failure, new
+  file 0 errors. Patch 04 regenerated (6,453 bytes, only the .cc
+  section differs — control proof byte-for-byte).
+- **Not done:** Phase 1 build (stage 7 retry resuming from run #28's
+  artifact, BEFORE it expires ~15 Dec 21:16 PKT), Phase 2 features,
+  Store listing.
+- **Next step:** push regenerated patch 04 + WORKFLOW-NOTES.md item 18
+  + daf-patches/README.md, then dispatch stage 7 again resuming from
+  run #28 (48772427050) with compile_timeout_seconds=14400 and
   monitor it.
       
 ## 5. Where everything lives
