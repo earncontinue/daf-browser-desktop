@@ -299,6 +299,33 @@ reproduction flags the `closest()` assertion instead, removed here
 the fix is a const-binding refactor of that lookup, not assertion
 removal.
 
+## Run #29 fix — incomplete ColorRecipe in daf_color_mixer.cc (12 Dec 2026)
+
+Run #29 (stage 7, auto-dispatched from run #28) failed in the
+`mixers:daf_color_mixer` target: exactly 19 errors, all "no viable
+overloaded '='" with note "type 'ColorRecipe' is incomplete", one
+per `mixer[...] = {SkColorSetRGB(...)}` assignment. Root cause:
+`ui::ColorMixer::operator[]` returns `ColorRecipe&`, but
+`ui/color/color_mixer.h` only forward-declares `ColorRecipe` — the
+definition is in `ui/color/color_recipe.h`, which our .cc never
+included. Stock `chrome_color_mixer.cc` includes that header. Fix:
+one line — `#include "ui/color/color_recipe.h"` in
+`daf_color_mixer.cc`; no color value, logic, or other file changed.
+Patch 04 regenerated (6,453 bytes; only the .cc section differs —
+control proof: regenerating with the old .cc reproduces the previous
+patch byte-for-byte; `git apply --check` passes on the 147.0.7727.101
+baseline and the applied tree byte-matches `work/stage/` for all 4
+files).
+
+Verified locally with g++ 13.3 `-fsyntax-only` against the real
+147.0.7727.101 headers plus minimal stubs for base/*, Skia and gfx
+(a full clang build is not feasible locally): old file reproduces
+the failure (24 "invalid use of incomplete type 'class
+ui::ColorRecipe'" errors), new file **0 errors, exit 0**. The
+target was first built at stage 7, so this is a latent bug in our
+patch, not a regression. No other patch-04 file uses
+`ColorRecipe`/`ColorMixer` assignments.
+
 ## NOT verified (needs the staged build)
 
 - No local Chromium source tree exists, so the patches have never
