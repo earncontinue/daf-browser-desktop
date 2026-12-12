@@ -287,6 +287,37 @@ Check these on the first run and record the answers in the changelog:
     the 360-min cap with a 4h compile box. Recovery: re-dispatch
     stage 6 resuming from run #25's build-artifact (expires ~15 Dec
     11:43 PKT).
+18. **Run #29 stage 7 — incomplete `ui::ColorRecipe` in
+    `daf_color_mixer.cc` (12 Dec 2026).** The `mixers:daf_color_mixer`
+    target failed at 1580/8634 steps with exactly 19 errors, all
+    "no viable overloaded '='" with note "type 'ColorRecipe' is
+    incomplete", one per `mixer[...] = {SkColorSetRGB(...)}`
+    assignment. Root cause (proven against authentic 147.0.7727.101
+    headers): `ui::ColorMixer::operator[]` returns `ColorRecipe&`,
+    but `ui/color/color_mixer.h` only forward-declares
+    `class ColorRecipe;` — the definition lives in
+    `ui/color/color_recipe.h`, which our .cc never included, so the
+    converting constructor `ColorRecipe(const ColorTransform&)` and
+    the assignment operators were unavailable at the 19 assignment
+    sites. Stock `chrome_color_mixer.cc` includes
+    `"ui/color/color_recipe.h"` (line 23) alongside
+    `"ui/color/color_mixer.h"`. Fix: one line —
+    `#include "ui/color/color_recipe.h"` in `daf_color_mixer.cc`
+    (alphabetical position, after `color_provider.h`); no color
+    value, logic, or other file changed. Latent bug, not a
+    regression: the target was only first built at stage 7.
+    Verified locally with g++ 13.3 `-fsyntax-only` against the real
+    147 headers (color_recipe/mixer/provider/transform/id,
+    chrome_color_id, color_provider_key) plus minimal stubs for
+    base/*, Skia and gfx (a full clang build is not feasible
+    locally): old file reproduces 24 "invalid use of incomplete
+    type 'class ui::ColorRecipe'" errors (g++ wording for the same
+    failure), new file **0 errors, exit 0**. Patch 04 regenerated
+    (6,453 bytes; only the `daf_color_mixer.cc` section differs —
+    control proof byte-for-byte). Recovery: re-dispatch stage 7
+    resuming from run #28's build-artifact (expires ~15 Dec 21:16
+    PKT) — the revert-then-apply workflow handles the changed
+    patch 04.
 
 ## Open questions
 
