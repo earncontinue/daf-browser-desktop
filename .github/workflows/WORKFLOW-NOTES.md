@@ -350,6 +350,23 @@ Check these on the first run and record the answers in the changelog:
     the NTP bundle + relink should rebuild. The dashboard can only
     be proven on the installed Windows build.
 
+20. **Run #33 (stage 9, 14 Dec 2026) FAILED — bundle_js.py
+    `AssertionError: 3+ input files not supported`.** The item-19
+    fix was the wrong approach: Chromium 147's
+    `ui/webui/resources/tools/bundle_js.py` line 149 hard-codes
+    `assert len(js_module_in_files) < 3` — the bundler supports
+    max 2 entry points (2 outputs + 1 shared chunk), so a third
+    `optimize_webui_in_files` entry can NEVER work. Patch step +
+    `gn gen` passed; compile died ~55 s in; no artifact, no stage
+    10. Fix: `optimize_webui=false` added to the GN_ARGS in
+    staged-build.yml (commented in the file) — no bundling at all,
+    every WebUI TS file served unbundled via the debug path; only
+    chrome:// pages are affected, web pages are not, and the build
+    is faster (no bundle/minify). Recovery: re-dispatch stage 9
+    resuming from run #30's build-artifact (49003251982, expires
+    ~17 Dec 03:04 PKT) with `compile_timeout_seconds=14400` on the
+    new HEAD; revert-then-apply handles the (unchanged) patch 03.
+
 ## Open questions
 
 - Artifact-storage enforcement for public repos (see checklist item 2).

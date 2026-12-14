@@ -98,7 +98,16 @@ jobs:
       # was built against another runner's MSVC headers (run #8 stale-PCH
       # failure), and deleting it does not make ninja rebuild it (run #9
       # missing-PCH failure). Official Chromium builds disable PCH too.
-      GN_ARGS: 'is_debug=false is_component_build=false symbol_level=0 blink_symbol_level=0 v8_symbol_level=0 chrome_pgo_phase=0 proprietary_codecs=true ffmpeg_branding="Chrome" target_cpu="x64" target_os="win" dcheck_always_on=false enable_nacl=false enable_precompiled_headers=false'
+      # WebUI bundling is OFF (optimize_webui=false): run #33 (stage 9,
+      # 14 Dec 2026) failed in bundle_js.py — Chromium 147's bundler
+      # hard-codes a maximum of 2 entry points (`assert len(...) < 3`),
+      # so adding daf_dashboard.js as a third optimize_webui_in_files
+      # entry can never work. With bundling off, every WebUI TS file is
+      # served unbundled (the debug path: new_tab_page_ui.cc adds the
+      # shared resources instead), so the Dashboard JS reaches the pak.
+      # Only chrome:// pages load unbundled files; web pages are
+      # unaffected. Build is also faster (no bundle/minify step).
+      GN_ARGS: 'is_debug=false is_component_build=false symbol_level=0 blink_symbol_level=0 v8_symbol_level=0 chrome_pgo_phase=0 proprietary_codecs=true ffmpeg_branding="Chrome" target_cpu="x64" target_os="win" dcheck_always_on=false enable_nacl=false enable_precompiled_headers=false optimize_webui=false'
 
     steps:
       # 1. Measure the runner first. Only 14 GB free is guaranteed; the
