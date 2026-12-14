@@ -330,13 +330,52 @@ and native ad/tracker blocking.
   147.0.7727.101 headers: old file reproduces the failure, new
   file 0 errors. Patch 04 regenerated (6,453 bytes, only the .cc
   section differs — control proof byte-for-byte).
-- **Not done:** Phase 1 build (stage 7 retry resuming from run #28's
-  artifact, BEFORE it expires ~15 Dec 21:16 PKT), Phase 2 features,
-  Store listing.
-- **Next step:** push regenerated patch 04 + WORKFLOW-NOTES.md item 18
-  + daf-patches/README.md, then dispatch stage 7 again resuming from
-  run #28 (48772427050) with compile_timeout_seconds=14400 and
-  monitor it.
+- **Run #30 (stage 7 retry) SUCCEEDED 13 Dec 2026, ~03:08 PKT:**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/49003251982
+  (commit 822c145) — clean timeout (124, compile full 4h box),
+  build-artifact 34.2 GB (expires ~17 Dec 03:04 PKT). ColorRecipe
+  fix confirmed in production. Stage 8 auto-dispatched as run #31.
+- **Run #31 (stage 8) SUCCEEDED 13 Dec 2026, ~04:52 PKT — BUILD
+  FINISHED, INSTALLER READY:**
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/49032439756
+  — compile 82.2 min, exit 0; "Upload finished installer" success.
+  Artifact `daf-browser-installer`, 172,003,462 bytes (~164 MB),
+  expires 11 Jan 2027 ~04:52 PKT. Download:
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/49032439756/artifacts/16645762803
+  (GitHub Actions artifact zip — contains mini_installer.exe;
+  sign-in as earncontinue needed to download). No stage 9 —
+  the chain is complete. Monitoring cron disabled (stage 7 scope
+  ended; run #30 outcome recorded).
+- **Direct download link LIVE (14 Dec 2026, 14:25 PKT):** GitHub
+  Release v1.0.0-phase1 published with the installer attached —
+  `daf-browser-installer.zip`, 172,003,462 bytes (~164 MB), API
+  verified. Direct URL:
+  https://github.com/earncontinue/daf-browser-desktop/releases/download/v1.0.0-phase1/daf-browser-installer.zip
+  (public — no sign-in needed). Release page:
+  https://github.com/earncontinue/daf-browser-desktop/releases/tag/v1.0.0-phase1
+- **Windows test — BLANK NEW TAB BUG (14 Dec 2026, 15:17 PKT):**
+  Hayat installed v1.0.0-phase1: taskbar pin prompt "DAF Browser" +
+  D logo OK, frame DAF green tint OK, but every new tab opens blank
+  white — no DAF Dashboard. Infobars still say "Chromium" (second
+  branding pass, separate item). Root cause (proven from Chromium
+  147 sources): `optimize_webui = !is_debug` — the release build
+  runs the WebUI optimizer, which bundles only the
+  `optimize_webui_in_files` entry points; `daf_dashboard.js` is
+  imported by nothing, so it never reached the pak and the module
+  script 404d. TrustedTypes CSP verified NOT the cause. Fix:
+  `"daf_dashboard.js"` added to `optimize_webui_in_files` in the
+  NTP BUILD.gn; patch 03 regenerated (518,934 bytes, only the
+  BUILD.gn hunk differs — control proof byte-for-byte,
+  `git apply --check` pass, applied tree byte-identical to stage
+  for all 12 files). NOT pushed yet — push + dispatch by hand.
+- **Next step (PENDING dispatch):** stage 9 resume run from run
+  #30 (49003251982), compile_timeout_seconds=14400 — the
+  revert-then-apply workflow handles the changed patch 03; only the
+  NTP bundle + relink should rebuild. After it succeeds, publish a
+  new installer release (tag as Hayat decides) and re-test the
+  Dashboard on Windows. Then Phase 2.
+- **Not done:** Phase 2 features, Store listing, second branding
+  pass for remaining "Chromium" mentions.
       
 ## 5. Where everything lives
 
