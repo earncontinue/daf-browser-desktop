@@ -368,12 +368,40 @@ and native ad/tracker blocking.
   BUILD.gn hunk differs — control proof byte-for-byte,
   `git apply --check` pass, applied tree byte-identical to stage
   for all 12 files). NOT pushed yet — push + dispatch by hand.
-- **Next step (PENDING dispatch):** stage 9 resume run from run
-  #30 (49003251982), compile_timeout_seconds=14400 — the
-  revert-then-apply workflow handles the changed patch 03; only the
-  NTP bundle + relink should rebuild. After it succeeds, publish a
-  new installer release (tag as Hayat decides) and re-test the
-  Dashboard on Windows. Then Phase 2.
+- **Fix PUSHED (14 Dec 2026, 15:33 PKT):** 4 commits, HEAD
+  `dc9028c` — `65a3d5e` patch 03 fix, `0349375` README,
+  `03213a1` WORKFLOW-NOTES item 19, `dc9028c` handover.
+  GitHub copy of patch 03 verified: 518,934 bytes, SHA-256
+  `9b470060…` matches the regenerated file.
+- **Run #32 — ACCIDENTAL TAG RUN (14 Dec 2026, 13:11 PKT):**
+  publishing release v1.0.0-phase1 created tag v1.0.0-phase1,
+  which triggered the workflow's `push: tags: v*` trigger — a
+  fresh stage 1 build on OLD code (822c145, default inputs, no
+  resume). No guard for the push event exists in the workflow.
+  It blocks run #33 via the `daf-staged-build` concurrency
+  group (cancel-in-progress: false). **Cancelled 14 Dec ~15:38
+  PKT** (API verified: status completed, conclusion cancelled).
+  LESSON: the tag trigger must go (or be guarded) before the
+  next release tag, or every release spawns a rogue fresh chain.
+- **Run #33 — STAGE 9 FAILED (14 Dec 2026, ~16:09 PKT):**
+  compile only ~55s. Error (job log, API-verified):
+  `bundle_js.py: AssertionError: 3+ input files not supported`.
+  Proven from Chromium 147's `ui/webui/resources/tools/
+  bundle_js.py` line 149: the bundler hard-codes max 2 entry
+  points (2 outputs + 1 shared chunk) — a 3rd entry can NEVER
+  work. So the dc9028c fix (adding daf_dashboard.js to
+  optimize_webui_in_files) was the wrong approach. Patch step +
+  gn gen passed; no artifact, no stage 10.
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/49266513044
+- **Next fix (approved by Hayat 14 Dec ~19:21 PKT):**
+  `optimize_webui=false` in the staged-build GN_ARGS — no bundling
+  at all, every TS file served individually (the unbundled path the
+  README first assumed). One token in staged-build.yml; build gets
+  faster (no bundle/minify); only chrome:// pages load unbundled
+  files (web pages unaffected). Then stage 9 retry from run #30's
+  artifact (still valid to ~17 Dec 03:04 PKT) on the new HEAD.
+  NOTE: local handover is ahead of GitHub (dc9028c) — sync on
+  the next push.
 - **Not done:** Phase 2 features, Store listing, second branding
   pass for remaining "Chromium" mentions.
       
