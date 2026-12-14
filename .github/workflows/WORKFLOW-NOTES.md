@@ -318,6 +318,37 @@ Check these on the first run and record the answers in the changelog:
     resuming from run #28's build-artifact (expires ~15 Dec 21:16
     PKT) — the revert-then-apply workflow handles the changed
     patch 04.
+19. **Installed Phase 1 build — blank new tab, `daf_dashboard.js`
+    missing from the pak (14 Dec 2026).** Hayat installed the
+    v1.0.0-phase1 release on Windows: taskbar pin prompt "DAF
+    Browser" + D logo OK, frame DAF green tint OK, but every new tab
+    opened blank white — no DAF Dashboard. Root cause (proven from
+    the Chromium 147 sources): `optimize_webui = !is_debug`
+    (`ui/webui/webui_features.gni`), so the release build
+    (`is_debug=false`) runs the WebUI optimizer, which bundles only
+    the `optimize_webui_in_files` entry points (`new_tab_page.js` +
+    `lazy_load.js`) and their imports into the GRD/pak;
+    `daf_dashboard.ts` is imported by nothing, so its compiled
+    `daf_dashboard.js` never reached the pak, the module script in
+    `daf_dashboard.html` 404d and `#dashboard` stayed empty. The
+    README's "unbundled TS path is expected" assumption was wrong —
+    `optimize_webui` is unset in the GN args, so it takes the
+    Chromium default (`true` for release builds). TrustedTypes CSP
+    verified NOT the cause (same `kDefaultTrustedTypesPolicies` +
+    policy-name pattern Brave uses). Fix: one entry —
+    `"daf_dashboard.js"` added to `optimize_webui_in_files` in the
+    NTP `BUILD.gn` (with a comment naming the trap); no other file
+    changed. Patch 03 regenerated (518,934 bytes; only the BUILD.gn
+    section differs — control proof: regenerating with the old
+    BUILD.gn reproduces the previous patch byte-for-byte;
+    `git apply --check` passes on the 147.0.7727.101 baseline and
+    the applied tree byte-matches `work/stage/` for all 12 files).
+    Recovery: re-dispatch stage 9 resuming from run #30's
+    build-artifact (49003251982, 34.2 GB, expires ~17 Dec 03:04
+    PKT) with `compile_timeout_seconds=14400` — the
+    revert-then-apply workflow handles the changed patch 03; only
+    the NTP bundle + relink should rebuild. The dashboard can only
+    be proven on the installed Windows build.
 
 ## Open questions
 
