@@ -326,6 +326,47 @@ target was first built at stage 7, so this is a latent bug in our
 patch, not a regression. No other patch-04 file uses
 `ColorRecipe`/`ColorMixer` assignments.
 
+## Blank new tab on the installed Phase 1 build — daf_dashboard.js missing from the pak (14 Dec 2026)
+
+Hayat installed the Phase 1 release (v1.0.0-phase1) on Windows and
+every new tab opened blank white — no DAF Dashboard. The taskbar pin
+prompt showed "DAF Browser" + the D logo, and the frame carried the
+DAF green tint, so branding (01/02) and colors (04) were live; only
+the dashboard was missing. Root cause (proven from the Chromium 147
+sources, not from a build log): `optimize_webui = !is_debug`
+(`ui/webui/webui_features.gni`), so our release build
+(`is_debug=false`) runs the WebUI optimizer. In an optimized build
+`build_webui.gni` bundles only the `optimize_webui_in_files` entry
+points (here `new_tab_page.js` + `lazy_load.js`) and their transitive
+imports into the GRD/pak — `daf_dashboard.ts` is imported by nothing,
+so its compiled `daf_dashboard.js` never reached the pak, the module
+script in `daf_dashboard.html` 404d, and `#dashboard` stayed empty.
+The README's earlier "unbundled TS path is expected" assumption was
+wrong: `optimize_webui` is not set in the staged-build GN args, so it
+takes the Chromium default (`true` for release builds). The
+TrustedTypes CSP was checked and is NOT the cause
+(`kDefaultTrustedTypesPolicies` + `" daf-dashboard;"` is the same
+pattern Brave uses, and the directive value is a space-separated
+policy list). CSS/HTML are in the pak (static files); only the JS was
+missing.
+
+Fix: one entry — `"daf_dashboard.js"` added to
+`optimize_webui_in_files` in
+`chrome/browser/resources/new_tab_page/BUILD.gn` (with a comment
+naming the trap), so the rollup bundle emits it and the GRD rewrite
+maps `daf_dashboard.rollup.js` back to `daf_dashboard.js`. No other
+file changed. Patch 03 regenerated (518,934 bytes; only the BUILD.gn
+section differs — control proof: regenerating with the old BUILD.gn
+reproduces the previous patch byte-for-byte; `git apply --check`
+passes on the 147.0.7727.101 baseline and the applied tree
+byte-matches `work/stage/` for all 12 files).
+
+Recovery: resume run from run #30's build-artifact (stage 9) — the
+revert-then-apply workflow handles the changed patch 03; only the NTP
+bundle + relink should rebuild. The dashboard can only be proven on
+the installed Windows build, so this fix is verified by code + build,
+not by a local render.
+
 ## NOT verified (needs the staged build)
 
 - No local Chromium source tree exists, so the patches have never
@@ -340,15 +381,21 @@ patch, not a regression. No other patch-04 file uses
 - Fonts in a `fonts/` subdir of `static_files` (see honesty notes).
 - Runtime behavior (dashboard renders, search navigates, toggles
   persist, Guard shows "Not fully protected") can only be checked on
-  the installed Phase 1 build on Windows.
+  the installed Phase 1 build on Windows. First installed-build
+  check (14 Dec 2026) found the blank new tab — see the fix section
+  above; re-check after the stage 9 rebuild.
 
 ## Regenerating
 
 - `work/stage/` mirrors the Chromium tree with the new/modified
   files. `work/brand_strings.py` regenerates the branded `.grd`.
-- Scratch repos used (disposable, in `/tmp`): `/tmp/daf-patch-gen`
+- Scratch repos used (disposable): `/tmp/daf-patch-gen`
   (baseline commit + staged diff) and `/tmp/daf-apply-check`
-  (`git apply --check` + full apply + byte-compare against `stage/`).
+  (`git apply --check` + full apply + byte-compare against `stage/`)
+  for the earlier rounds; the 14 Dec 2026 blank-tab fix used
+  `~/workspace/daf-browser/patch-gen-03/` (`pristine/`, `gen/`,
+  `apply-check/`) instead — same method, kept in the workspace
+  because /tmp wipes on session kill.
 - `work/daf_dashboard.{html,css,ts}` are the dashboard sources
   (copies in `stage/` are what the patch carries).
 - `assets/fonts/` (4 bundled woff2) and `assets/icons/` (generated
