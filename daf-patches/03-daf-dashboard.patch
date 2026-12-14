@@ -6,7 +6,7 @@
 # ~/workspace/daf-browser/repo/daf-patches/work/stage/ instead.
 # License: MPL-2.0 (see repo LICENSE).
 diff --git a/chrome/browser/resources/new_tab_page/BUILD.gn b/chrome/browser/resources/new_tab_page/BUILD.gn
-index 4190731..ffa2430 100644
+index 4190731..c7ba784 100644
 --- a/chrome/browser/resources/new_tab_page/BUILD.gn
 +++ b/chrome/browser/resources/new_tab_page/BUILD.gn
 @@ -22,6 +22,16 @@ build_webui("build") {
@@ -26,6 +26,18 @@ index 4190731..ffa2430 100644
    ]
  
    extra_grdp_files = [
+@@ -128,6 +138,11 @@ build_webui("build") {
+     optimize_webui_in_files = [
+       "new_tab_page.js",
+       "lazy_load.js",
++      # DAF Browser: dashboard entry point. Without this, the optimized
++      # (release) build never bundles daf_dashboard.js into the GRD/pak
++      # (optimize_webui = !is_debug), so chrome://new-tab-page serves a
++      # blank page — the module script 404s and #dashboard stays empty.
++      "daf_dashboard.js",
+     ]
+     optimize_webui_excludes = [
+                                 "chrome://resources/cr_components/color_change_listener/color_change_listener.mojom-webui.js",
 diff --git a/chrome/browser/resources/new_tab_page/daf_dashboard.css b/chrome/browser/resources/new_tab_page/daf_dashboard.css
 new file mode 100644
 index 0000000..6e82bfe
