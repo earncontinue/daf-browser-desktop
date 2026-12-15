@@ -52,9 +52,12 @@ on:
         required: false
         default: 16200
         type: number
-  push:
-    tags:
-      - 'v*'
+# No push trigger on purpose: the old `push: tags: 'v*'` trigger fired
+# a rogue fresh stage-1 chain the moment v1.0.0-phase1 was published
+# (run #32, 14 Dec 2026) — a full rebuild on old code that blocked the
+# real chain via the concurrency group until it was cancelled. Releases
+# are created from the GitHub UI; the workflow runs only on manual
+# dispatch, so a release tag can never start a build again.
 
 # Only one build chain at a time: a second chain would fight over the
 # single build-artifact and the artifact-storage quota.

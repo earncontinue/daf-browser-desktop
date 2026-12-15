@@ -367,6 +367,17 @@ Check these on the first run and record the answers in the changelog:
     ~17 Dec 03:04 PKT) with `compile_timeout_seconds=14400` on the
     new HEAD; revert-then-apply handles the (unchanged) patch 03.
 
+21. **Tag trigger REMOVED (15 Dec 2026, before the v1.0.1-phase1
+    release).** The `push: tags: 'v*'` trigger is gone from
+    staged-build.yml — the workflow now runs on manual dispatch
+    only. Reason: publishing v1.0.0-phase1 fired run #32, a rogue
+    fresh stage-1 chain on old code that blocked run #33 via the
+    concurrency group until cancelled (14 Dec, ~15:38 PKT). Hayat
+    approved the proper release flow ("jaise teek kam hota hai
+    karo", 15 Dec 10:20 PKT): new tag v1.0.1-phase1 for the fixed
+    installer (never silently replace bytes under v1.0.0-phase1),
+    trigger removed first so the new tag cannot start a build.
+
 ## Open questions
 
 - Artifact-storage enforcement for public repos (see checklist item 2).
