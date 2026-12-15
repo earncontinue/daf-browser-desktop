@@ -378,6 +378,27 @@ Check these on the first run and record the answers in the changelog:
     installer (never silently replace bytes under v1.0.0-phase1),
     trigger removed first so the new tag cannot start a build.
 
+22. **New-tab crash in the run #34 build (15 Dec 2026) + bundling
+    fix.** The run #34 installer crashed every new tab (Aw, Snap!
+    RESULT_CODE_KILLED_BAD_MESSAGE, even on Reload, in a fresh
+    profile too — so a build bug, not profile data). chrome://settings
+    and the Guest page worked, so the crash is NTP-only. Pak
+    inspection of the run #34 installer (sha256-verified, opened
+    locally) proved the Dashboard files ARE in resources.pak and
+    valid (HTML/CSS/JS/fonts/PNGs all fine, JS syntax OK, CSP
+    override correct against Chromium 147 source) — so the crash is
+    a runtime issue, and the only functional difference from the
+    non-crashing run #31 build is optimize_webui=false. Fix
+    (Hayat approved 15 Dec 14:01 PKT): optimize_webui=false removed
+    (bundling back ON), and daf_dashboard.js takes lazy_load.js's
+    slot in optimize_webui_in_files (patch 03 regenerated, 519,505
+    bytes, sha256 4a076b9e…; HTML now loads daf_dashboard.rollup.js),
+    so the bundle has exactly 2 entries and stays inside the
+    bundle_js.py limit. Next: stage-9 run #35 resuming from run #30's
+    build-artifact (49003251982, expires ~17 Dec 03:04 PKT) with
+    `compile_timeout_seconds=14400` on the new HEAD; revert-then-apply
+    handles the changed patch 03.
+
 ## Open questions
 
 - Artifact-storage enforcement for public repos (see checklist item 2).
