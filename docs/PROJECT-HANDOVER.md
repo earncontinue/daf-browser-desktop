@@ -422,6 +422,94 @@ and native ad/tracker blocking.
   Release draft + installer attach follow after the push is
   verified. The v1.0.0-phase1 release stays as-is (buggy
   installer) — do not send new users to it.
+- **NEW BUILD CRASH (15 Dec 2026, 10:37 PKT):** user installed
+  the run #34 artifact (new build) — every new tab crashes:
+  "Aw, Snap! RESULT_CODE_KILLED_BAD_MESSAGE", even on Reload.
+  Dashboard TS has no Mojo/chrome.send (verified); HTML loads
+  only daf_dashboard.css + daf_dashboard.js. Guest window
+  renders its page fine (renderer works), but Guest never loads
+  the real NTP so that test was inconclusive.
+- **PRODUCT RULE (Hayat, 15 Dec 2026, 10:44 PKT):** Dashboard
+  must show in EVERY state — login or not, Guest or new
+  profile — every feature/upgrade visible without login.
+  Guest NTP override (serve Dashboard in Guest too) is a
+  separate fix for the next build. Release v1.0.1-phase1 must
+  NOT publish until the crash is fixed.
+- **SETTINGS TEST (15 Dec 2026, 12:31 PKT):** chrome://settings
+  OPENS FINE, no crash — the crash is NTP-ONLY. WebUI and the
+  browser are fine; the cause is in the NTP code path
+  (Dashboard HTML/CSS/JS or the C++ data source). Next
+  diagnostic: new-profile test (fresh profile has no saved
+  data — tells whether the build or the old profile's stored
+  data, e.g. localStorage, is the cause).
+- **SETTINGS ICONS — USER ORDER (15 Dec 2026, 12:31 PKT):**
+  Settings sidebar icons are Chrome's — they must become
+  DAF icons. "About Chromium" also shows in the sidebar.
+  Second branding pass item — AFTER the crash fix, not now.
+- **FULL BRANDING ORDER (Hayat, 15 Dec 2026, 12:38 + 12:41
+  PKT):** NO "Chromium" anywhere in the browser (About page,
+  infobars, download warnings, extension alerts). NO other
+  app/brand/OS name anywhere (incl. "Google" in Settings).
+  NO icon other than DAF Browser's branding icon anywhere
+  in the browser. **EXPANDED 12:41 PKT:** the whole browser
+  looks like Chrome — if Settings submenu and pages look
+  like Chrome's, people will call it a Chrome copy, and
+  that is WRONG. Redesign ALL of Settings (every submenu)
+  and ALL chrome:// pages in DAF Browser's OWN unique style
+  (DAF branding: green #69b400/#4e8f00, Manrope+Sora, white
+  blocks, light grey bg) so it is unique in the world and
+  never looks like a copy. This is a big second-branding-
+  pass + full internal-pages redesign — AFTER the crash fix,
+  phased (Settings first, then other pages). Installed build
+  CONFIRMED by the About screenshot: **147.0.7727.101
+  (Developer Build) (64-bit)** — the new run #34 build.
+  Copyright line already correct ("Copyright 2026 HyperDAF").
+- **NEW-PROFILE RESULT (15 Dec 2026, 12:42 PKT, 2
+  screenshots):** new profile ALSO crashes with the SAME
+  **Aw, Snap! RESULT_CODE_KILLED_BAD_MESSAGE** (fresh
+  profile, no saved data — the profile-setup "Welcome!"
+  dialog even shows the crashed tab behind it). **CONFIRMED:
+  the bug is IN THE BUILD, not the profile.** Profile-data
+  / localStorage theory is dead.
+  Extra branding items from the screenshot: toolbar
+  "Sign in to Chromium?" button + omnibox "ask AI Mode"
+  placeholder — both go on the redesign list.
+- **PAK INSPECTION (15 Dec 2026, 12:44–12:57 PKT):** run
+  #34 installer downloaded here, sha256 verified, opened:
+  Dashboard files ARE in resources.pak and VALID — HTML
+  (id 21039), CSS (21040), JS (21065, node --check OK),
+  4 woff2 fonts (21035–21038), PNGs (IDAT OK). CSP override
+  verified correct against Chromium 147 source. **So the
+  build shipped fine — the crash is a runtime issue, and
+  the only functional difference from the non-crashing run
+  #31 build is optimize_webui=false.**
+- **CRASH FIX PLAN (approval pending, 15 Dec 2026,
+  12:57 PKT):** (1) remove optimize_webui=false (optimize
+  ON again, as in run #31); (2) BUILD.gn
+  optimize_webui_in_files = ["new_tab_page.js",
+  "daf_dashboard.js"] — lazy_load.js replaced (bundle max
+  2 entries, verified in bundle_js.py; lazy_load is stock
+  NTP code our page never loads); (3) HTML loads
+  daf_dashboard.rollup.js; (4) regenerate patch 03, push,
+  stage-9 rebuild run #35 (~3h), new installer, user test.
+  Honest note: most likely fix; if it still crashes, next
+  step is bisecting the JS.
+- **FIX APPROVED + PUSHED (Hayat, 15 Dec 2026, 14:01 PKT
+  — "Haan, fix karke rebuild karo"):** patch 03 regenerated
+  (519,505 bytes, sha256
+  `4a076b9edd415e75542a784285fbb5ace2b629faeba7d27fe80884675358e1d0`;
+  `git apply --check` PASS on pristine 147 files; BUILD.gn
+  now ["new_tab_page.js", "daf_dashboard.js"], HTML loads
+  daf_dashboard.rollup.js); optimize_webui=false removed
+  from staged-build.yml; WORKFLOW-NOTES item 22 records the
+  crash + fix. **Commit `d7bf81a` on main (15 Dec 2026,
+  14:20 PKT, browser task 14:03–14:22 PKT):** ONE commit with
+  all 3 code files (+53/−20), parent 3897c97, verified on the
+  commit page + API; GitHub web UI makes one commit per file,
+  so the task used a temp branch + PR #1 squash-merge (branch
+  deleted). No workflow run dispatched. Next: stage-9 run #35
+  resuming from run #30's build-artifact (49003251982, expires
+  ~17 Dec 03:04 PKT) with compile_timeout_seconds=14400.
 - **Not done:** Phase 2 features, Store listing, second branding
   pass for remaining "Chromium" mentions.
       
