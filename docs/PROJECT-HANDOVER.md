@@ -400,8 +400,28 @@ and native ad/tracker blocking.
   faster (no bundle/minify); only chrome:// pages load unbundled
   files (web pages unaffected). Then stage 9 retry from run #30's
   artifact (still valid to ~17 Dec 03:04 PKT) on the new HEAD.
-  NOTE: local handover is ahead of GitHub (dc9028c) — sync on
-  the next push.
+- **Run #34 — STAGE 9 SUCCEEDED (15 Dec 2026, ~00:47 PKT):**
+  conclusion success, HEAD d1f29a1. optimize_webui=false fix
+  WORKED — no bundle_js error. Installer artifact
+  `daf-browser-installer` ID 16791548419, **171,977,929 bytes
+  (~164 MB)**, expires 13 Jan 2027.
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/49309043918/artifacts/16791548419
+  Monitoring cron disabled itself (outcome known). Next: publish
+  a new installer release (tag as Hayat decides — do NOT reuse
+  v1.0.0-phase1 blindly) and re-test the Dashboard on Windows.
+  WARNING: publishing a release tag will again trigger the
+  `push: tags: v*` rogue fresh chain (run #32 lesson) — remove
+  or guard the trigger first (needs Hayat's approval). Then
+  Phase 2.
+- **Release decision (Hayat, 15 Dec 2026, 10:20 PKT — "jaise
+  teek kam hota hai karo"):** NEW tag **v1.0.1-phase1** for the
+  fixed installer (proper versioning — never silently replace
+  bytes under v1.0.0-phase1). Trigger removed from
+  staged-build.yml first (workflow_dispatch only), pushed as
+  commit after d1f29a1; WORKFLOW-NOTES item 21 records it.
+  Release draft + installer attach follow after the push is
+  verified. The v1.0.0-phase1 release stays as-is (buggy
+  installer) — do not send new users to it.
 - **Not done:** Phase 2 features, Store listing, second branding
   pass for remaining "Chromium" mentions.
       
