@@ -101,16 +101,19 @@ jobs:
       # was built against another runner's MSVC headers (run #8 stale-PCH
       # failure), and deleting it does not make ninja rebuild it (run #9
       # missing-PCH failure). Official Chromium builds disable PCH too.
-      # WebUI bundling is OFF (optimize_webui=false): run #33 (stage 9,
-      # 14 Dec 2026) failed in bundle_js.py — Chromium 147's bundler
-      # hard-codes a maximum of 2 entry points (`assert len(...) < 3`),
-      # so adding daf_dashboard.js as a third optimize_webui_in_files
-      # entry can never work. With bundling off, every WebUI TS file is
-      # served unbundled (the debug path: new_tab_page_ui.cc adds the
-      # shared resources instead), so the Dashboard JS reaches the pak.
-      # Only chrome:// pages load unbundled files; web pages are
-      # unaffected. Build is also faster (no bundle/minify step).
-      GN_ARGS: 'is_debug=false is_component_build=false symbol_level=0 blink_symbol_level=0 v8_symbol_level=0 chrome_pgo_phase=0 proprietary_codecs=true ffmpeg_branding="Chrome" target_cpu="x64" target_os="win" dcheck_always_on=false enable_nacl=false enable_precompiled_headers=false optimize_webui=false'
+      # WebUI bundling is ON (the default: optimize_webui =
+      # !is_debug). Run #34 used optimize_webui=false to dodge the
+      # run #33 bundle_js.py failure (max 2 entry points), but the
+      # new build crashed every new tab (Aw, Snap!
+      # RESULT_CODE_KILLED_BAD_MESSAGE, 15 Dec 2026) — the
+      # unbundled/debug serving path is the only functional
+      # difference from the non-crashing run #31 build. The bundling
+      # fix instead: daf_dashboard.js takes lazy_load.js's slot in
+      # optimize_webui_in_files (patch 03), so the bundle has exactly
+      # 2 entries (new_tab_page.js + daf_dashboard.js) and the HTML
+      # loads daf_dashboard.rollup.js. lazy_load.js is stock NTP code
+      # our dashboard page never loads.
+      GN_ARGS: 'is_debug=false is_component_build=false symbol_level=0 blink_symbol_level=0 v8_symbol_level=0 chrome_pgo_phase=0 proprietary_codecs=true ffmpeg_branding="Chrome" target_cpu="x64" target_os="win" dcheck_always_on=false enable_nacl=false enable_precompiled_headers=false'
 
     steps:
       # 1. Measure the runner first. Only 14 GB free is guaranteed; the
