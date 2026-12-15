@@ -510,6 +510,11 @@ and native ad/tracker blocking.
   deleted). No workflow run dispatched. Next: stage-9 run #35
   resuming from run #30's build-artifact (49003251982, expires
   ~17 Dec 03:04 PKT) with compile_timeout_seconds=14400.
+  **Run #35 DISPATCHED 15 Dec 2026, 14:25 PKT** (run ID
+  49507496102,
+  https://github.com/earncontinue/daf-browser-desktop/actions/runs/49507496102,
+  API-verified in_progress, head 4d6a2fb). Monitoring cron
+  re-enabled (interval 3h, next check 15:47 PKT).
 - **Not done:** Phase 2 features, Store listing, second branding
   pass for remaining "Chromium" mentions.
       
