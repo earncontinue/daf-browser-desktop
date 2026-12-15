@@ -515,6 +515,15 @@ and native ad/tracker blocking.
   https://github.com/earncontinue/daf-browser-desktop/actions/runs/49507496102,
   API-verified in_progress, head 4d6a2fb). Monitoring cron
   re-enabled (interval 3h, next check 15:47 PKT).
+  **Run #35 SUCCEEDED 15 Dec 2026, ~16:28 PKT (API-verified
+  18:49 PKT):** stage 9 exit 0, ~2h 03m (14:25–16:28 PKT),
+  no bundle_js error (crash fix worked in the build).
+  Installer artifact `daf-browser-installer`, ID
+  16872202637, 172,087,857 bytes (~164 MB), expires 14 Jan
+  2027. Monitoring cron fired 18:47 PKT, recorded the
+  outcome and disabled itself. **Next: user tests the new
+  installer on Windows — new tab must show the DAF Dashboard
+  with no Aw, Snap! crash.**
 - **Not done:** Phase 2 features, Store listing, second branding
   pass for remaining "Chromium" mentions.
       
