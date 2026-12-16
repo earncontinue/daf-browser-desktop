@@ -1,9 +1,18 @@
 # 03-daf-dashboard.patch
 # DAF Browser Phase 1 — Chromium 147.0.7727.101
-# DAF Dashboard as the new-tab page (approved template): dashboard HTML/CSS/TS + bundled fonts + logo, NTP data-source switch + CSP overrides, TS + grit plumbing.
+# DAF Dashboard as the new-tab page (Template v2, approved 16 Dec 2026):
+# dashboard HTML/CSS/TS + bundled fonts + logo, NTP data-source switch +
+# CSP overrides, TS + grit plumbing.
+# v2 changes vs run #35: professional SVG icons (Template v2), HyperDAF
+# first shortcut, soft-green tiles, Ads stat icon; blank-tab hardening —
+# static fallback content in the HTML and a DOM-API fallback paint in the
+# TS, so a new tab can never be blank white again. Wiring (BUILD.gn,
+# new_tab_page.gni, new_tab_page_ui.cc, build_webui.gni) is unchanged
+# from run #35: still 2 bundle_js entry points, still no
+# optimize_webui=false (the run #35 crash fix).
 # Apply order: 01, 02, 03, 04 (git apply in glob order, as the
 # staged-build workflow does). Do not edit by hand; regenerate from
-# ~/workspace/daf-browser/repo/daf-patches/work/stage/ instead.
+# ~/workspace/daf-browser/patches-v2/ instead.
 # License: MPL-2.0 (see repo LICENSE).
 diff --git a/chrome/browser/resources/new_tab_page/BUILD.gn b/chrome/browser/resources/new_tab_page/BUILD.gn
 index 4190731..820b4bd 100644
@@ -46,10 +55,10 @@ index 4190731..820b4bd 100644
                                  "chrome://resources/cr_components/color_change_listener/color_change_listener.mojom-webui.js",
 diff --git a/chrome/browser/resources/new_tab_page/daf_dashboard.css b/chrome/browser/resources/new_tab_page/daf_dashboard.css
 new file mode 100644
-index 0000000..6e82bfe
+index 0000000..e2a63f8
 --- /dev/null
 +++ b/chrome/browser/resources/new_tab_page/daf_dashboard.css
-@@ -0,0 +1,1233 @@
+@@ -0,0 +1,1306 @@
 +/* Copyright 2026 HyperDAF. All rights reserved. */
 +/* DAF Browser — DAF Dashboard (new-tab page) styles.
 + *
@@ -669,11 +678,84 @@ index 0000000..6e82bfe
 +  border-radius: 14px;
 +  display: grid;
 +  place-items: center;
-+  color: #fff;
++  color: var(--brand-strong);
++  background: var(--brand-soft);
++  border: 1px solid var(--line);
 +  font-family: 'Sora', sans-serif;
 +  font-weight: 800;
 +  font-size: 20px;
 +  line-height: 1;
++}
++
++.tile .tic svg {
++  width: 22px;
++  height: 22px;
++}
++
++.tile .tic img {
++  width: 26px;
++  height: 26px;
++  border-radius: 50%;
++  background: #fff;
++}
++
++/* Fallback dashboard (painted when the secure renderer cannot start). */
++.daf-fallback {
++  max-width: 640px;
++  margin: 60px auto;
++  padding: 28px 24px;
++  background: var(--card);
++  border: 1px solid var(--line);
++  border-radius: 16px;
++  text-align: center;
++}
++
++.daf-fallback .logo-img {
++  width: 56px;
++  height: 56px;
++}
++
++.daf-fallback h2 {
++  font-family: 'Sora', sans-serif;
++  font-size: 24px;
++  margin: 10px 0 2px;
++}
++
++.daf-fallback .tagline {
++  color: var(--muted);
++  font-size: 13px;
++  margin-bottom: 18px;
++}
++
++.daf-fallback .dash-search {
++  display: flex;
++  gap: 8px;
++  margin-bottom: 16px;
++}
++
++.daf-fallback .dash-search input {
++  flex: 1;
++}
++
++.daf-fallback .fallback-links {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px 16px;
++  justify-content: center;
++  margin-bottom: 14px;
++}
++
++.daf-fallback .fallback-links a {
++  color: var(--brand-strong);
++  font-weight: 700;
++  font-size: 13px;
++  text-decoration: none;
++}
++
++.daf-fallback .fallback-note {
++  color: var(--muted);
++  font-size: 12.5px;
++  margin: 0;
 +}
 +
 +.tile .tnm {
@@ -1285,10 +1367,10 @@ index 0000000..6e82bfe
 +}
 diff --git a/chrome/browser/resources/new_tab_page/daf_dashboard.html b/chrome/browser/resources/new_tab_page/daf_dashboard.html
 new file mode 100644
-index 0000000..5f3fce8
+index 0000000..b397d99
 --- /dev/null
 +++ b/chrome/browser/resources/new_tab_page/daf_dashboard.html
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,38 @@
 +<!doctype html>
 +<!-- Copyright 2026 HyperDAF. All rights reserved. -->
 +<!-- DAF Browser — DAF Dashboard (new-tab page). Served as the default
@@ -1303,7 +1385,22 @@ index 0000000..5f3fce8
 +    <link rel="stylesheet" href="daf_dashboard.css">
 +  </head>
 +  <body>
-+    <div id="dashboard"></div>
++    <div id="dashboard">
++      <!-- Static fallback: shown if the dashboard script cannot run (for
++           example if daf_dashboard.rollup.js is missing from the pak).
++           The script replaces this content when it starts; if this text
++           is still visible, the script did not load. -->
++      <div class="daf-fallback">
++        <img class="logo-img" src="daf_logo.png" alt="DAF Browser logo">
++        <h2>DAF Browser</h2>
++        <div class="tagline">The official browser of hyperdaf.com</div>
++        <form class="dash-search" method="get" action="https://www.google.com/search">
++          <input type="text" name="q" placeholder="Search or type a web address" aria-label="Search or type a web address">
++          <button type="submit">Search</button>
++        </form>
++        <p class="fallback-note">Dashboard is loading…</p>
++      </div>
++    </div>
 +    <div id="overlayRoot"></div>
 +    <div class="toast" id="toast" role="status"></div>
 +    <!-- Bundled output (optimize_webui=true): daf_dashboard.rollup.js,
@@ -1314,18 +1411,26 @@ index 0000000..5f3fce8
 +</html>
 diff --git a/chrome/browser/resources/new_tab_page/daf_dashboard.ts b/chrome/browser/resources/new_tab_page/daf_dashboard.ts
 new file mode 100644
-index 0000000..bb7b4e1
+index 0000000..93bb81b
 --- /dev/null
 +++ b/chrome/browser/resources/new_tab_page/daf_dashboard.ts
-@@ -0,0 +1,1427 @@
+@@ -0,0 +1,1611 @@
 +// Copyright 2026 HyperDAF. All rights reserved.
 +//
 +// DAF Browser — DAF Dashboard (new-tab page).
 +//
-+// Adapted from the approved DAF Browser template (user-supplied design
-+// file). The dashboard is the new-tab page: header, Customise panel, pill
++// Adapted from the approved DAF Browser template v2 (user-supplied design
++// file, 16 Dec 2026: professional SVG icons, HyperDAF first shortcut).
++// The dashboard is the new-tab page: header, Customise panel, pill
 +// search, time strip (Asia/Karachi clock + live weather), four stat cards,
 +// Shortcuts — Quick Grid, DAF Guard, DAF Urdu, and Quick Tools + Library.
++//
++// Blank-tab hardening (run #35 user test, 16 Dec 2026: new tab stayed
++// blank white, no crash): the first paint no longer has a single point of
++// failure. If the Trusted Types policy cannot be created, render() paints
++// a DOM-API fallback dashboard instead of throwing; the HTML also carries
++// static fallback content, so a missing dashboard script shows that text
++// instead of a blank page.
 +//
 +// Phase 1 honesty notes (see daf-patches/README.md):
 +// - DAF Guard native blocking is NOT built yet, so the stat cards show 0
@@ -1347,6 +1452,7 @@ index 0000000..bb7b4e1
 +  url: string;
 +  color: string;
 +  letter: string;
++  icon: string;
 +}
 +
 +type Wallpaper = 'plain' | 'green' | 'dark' | 'sand';
@@ -1375,14 +1481,15 @@ index 0000000..bb7b4e1
 +];
 +
 +const DEFAULT_SHORTCUTS: Shortcut[] = [
-+  {name: 'Google', url: 'google.com', color: '#4285f4', letter: 'G'},
-+  {name: 'YouTube', url: 'youtube.com', color: '#e62117', letter: 'Y'},
-+  {name: 'Wikipedia', url: 'en.wikipedia.org', color: '#202122', letter: 'W'},
-+  {name: 'DuckDuckGo', url: 'duckduckgo.com', color: '#de5833', letter: 'D'},
-+  {name: 'Gmail', url: 'mail.google.com', color: '#c5221f', letter: 'M'},
-+  {name: 'Facebook', url: 'facebook.com', color: '#1877f2', letter: 'f'},
-+  {name: 'WhatsApp', url: 'web.whatsapp.com', color: '#25d366', letter: 'W'},
-+  {name: 'GitHub', url: 'github.com', color: '#24292f', letter: 'G'},
++  {name: 'HyperDAF', url: 'hyperdaf.com', color: '#4e8f00', letter: 'H', icon: 'logo'},
++  {name: 'Google', url: 'google.com', color: '#4285f4', letter: 'G', icon: 'search'},
++  {name: 'YouTube', url: 'youtube.com', color: '#e62117', letter: 'Y', icon: 'play'},
++  {name: 'Wikipedia', url: 'en.wikipedia.org', color: '#202122', letter: 'W', icon: 'book'},
++  {name: 'DuckDuckGo', url: 'duckduckgo.com', color: '#de5833', letter: 'D', icon: 'globe'},
++  {name: 'Gmail', url: 'mail.google.com', color: '#c5221f', letter: 'M', icon: 'mail'},
++  {name: 'Facebook', url: 'facebook.com', color: '#1877f2', letter: 'f', icon: 'chat'},
++  {name: 'WhatsApp', url: 'web.whatsapp.com', color: '#25d366', letter: 'W', icon: 'chat'},
++  {name: 'GitHub', url: 'github.com', color: '#24292f', letter: 'G', icon: 'code'},
 +];
 +
 +const KNOWN_TILE_COLORS: Record<string, string> = {
@@ -1452,7 +1559,17 @@ index 0000000..bb7b4e1
 +  if (Array.isArray(stored)) {
 +    const valid = stored.filter(isShortcut);
 +    if (valid.length > 0) {
-+      return valid;
++      // Shortcuts stored by older builds have no icon; derive it from the
++      // URL so an old profile never shows a blank tile.
++      return valid.map((s: Shortcut): Shortcut => ({
++        name: s.name,
++        url: s.url,
++        color: s.color,
++        letter: s.letter,
++        icon: typeof s.icon === 'string' && s.icon !== '' ?
++            s.icon :
++            iconForUrl(s.url),
++      }));
 +    }
 +  }
 +  return DEFAULT_SHORTCUTS.slice();
@@ -1532,21 +1649,34 @@ index 0000000..bb7b4e1
 +// Chromium's own pattern in ui/webui/resources/js/parse_html_subset.ts
 +// (window.trustedTypes + createPolicy with all three creators defined).
 +let dafHtmlPolicy: TrustedTypePolicy | null = null;
++let trustedTypesBroken = false;
 +
-+function trustedHtml(s: string): TrustedHTML {
++function trustedHtml(s: string): TrustedHTML | null {
++  if (trustedTypesBroken) {
++    return null;
++  }
 +  if (dafHtmlPolicy === null) {
-+    if (window.trustedTypes === undefined) {
-+      throw new Error('Trusted Types are not available');
++    try {
++      if (window.trustedTypes === undefined) {
++        throw new Error('Trusted Types are not available');
++      }
++      dafHtmlPolicy = window.trustedTypes.createPolicy('daf-dashboard', {
++        createHTML: (input: string): string => input,
++        createScript: (): string => {
++          throw new Error('daf-dashboard policy does not create scripts');
++        },
++        createScriptURL: (): string => {
++          throw new Error(
++              'daf-dashboard policy does not create script URLs');
++        },
++      });
++    } catch {
++      // The dashboard must never go blank because the Trusted Types
++      // policy could not be created (run #35: blank white new tab).
++      // render() paints the DOM-API fallback instead.
++      trustedTypesBroken = true;
++      return null;
 +    }
-+    dafHtmlPolicy = window.trustedTypes.createPolicy('daf-dashboard', {
-+      createHTML: (input: string): string => input,
-+      createScript: (): string => {
-+        throw new Error('daf-dashboard policy does not create scripts');
-+      },
-+      createScriptURL: (): string => {
-+        throw new Error('daf-dashboard policy does not create script URLs');
-+      },
-+    });
 +  }
 +  return dafHtmlPolicy.createHTML(s);
 +}
@@ -1607,6 +1737,30 @@ index 0000000..bb7b4e1
 +      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16.4 16.4"/></svg>',
 +  sun:
 +      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e8a100" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="#fbbc05" stroke="none"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>',
++  play:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M10.5 9.8l4.5 2.2-4.5 2.2z" fill="currentColor" stroke="none"/></svg>',
++  book:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 21V5.5"/><path d="M20 18.5V3"/></svg>',
++  mail:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5L12 13.5l8.5-6"/></svg>',
++  globe:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5S9.4 5.8 12 3.5z"/></svg>',
++  chat:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>',
++  code:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6.5L3 12l5 5.5"/><path d="M16 6.5L21 12l-5 5.5"/></svg>',
++  keyboard:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10.5 10h.01M14.5 10h.01M18 10h.01M7 14h10"/></svg>',
++  camera:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1.5 1.5 0 0 1 1.5 1.5V19a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19V9.5A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
++  store:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>',
++  block:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>',
++  home:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>',
++  moon:
++      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.2A8.2 8.2 0 1 1 10.8 4 6.6 6.6 0 0 0 20 13.2z"/></svg>',
 +};
 +
 +// ---- DAF Urdu transliteration (Roman Urdu -> Urdu script) ----
@@ -1816,6 +1970,43 @@ index 0000000..bb7b4e1
 +  return IC[name] ?? '';
 +}
 +
++// Professional icon for a shortcut URL (Template v2). New shortcuts the
++// user adds get their icon from the domain, so no tile is ever a bare
++// letter again.
++function iconForUrl(u: string): string {
++  const low = (u || '').toLowerCase();
++  if (low.indexOf('hyperdaf') >= 0) {
++    return 'logo';
++  }
++  if (low.indexOf('youtube') >= 0) {
++    return 'play';
++  }
++  if (low.indexOf('wikipedia') >= 0) {
++    return 'book';
++  }
++  if (low.indexOf('mail.google') >= 0 || low.indexOf('gmail') >= 0) {
++    return 'mail';
++  }
++  if (low.indexOf('github') >= 0) {
++    return 'code';
++  }
++  if (low.indexOf('facebook') >= 0 || low.indexOf('whatsapp') >= 0) {
++    return 'chat';
++  }
++  if (low.indexOf('google') >= 0 || low.indexOf('duckduckgo') >= 0 ||
++      low.indexOf('bing') >= 0 || low.indexOf('brave') >= 0) {
++    return 'search';
++  }
++  return 'globe';
++}
++
++function tileIcon(s: Shortcut): string {
++  if (s.icon === 'logo') {
++    return '<img src="daf_logo.png" alt="" />';
++  }
++  return IC[s.icon] ?? IC[iconForUrl(s.url)] ?? '';
++}
++
 +// Phase 1: no native blocking yet, so both counters stay at 0. Data saved
 +// and time saved are derived from the blocked total (0 in Phase 1).
 +function statHTML(id: string): string {
@@ -1830,7 +2021,7 @@ index 0000000..bb7b4e1
 +  }
 +  if (id === 'ads') {
 +    return '<div class="stat" data-stat="ads"><div class="k">' +
-+        icon('shield') + ' Ads blocked</div><div class="v">' +
++        icon('block') + ' Ads blocked</div><div class="v">' +
 +        ads.toLocaleString('en-US') + '</div>' + sparkSVG('ads') + '</div>';
 +  }
 +  if (id === 'data') {
@@ -1878,9 +2069,8 @@ index 0000000..bb7b4e1
 +function tileHTML(s: Shortcut, i: number): string {
 +  return '<button class="tile" data-idx="' + i + '" data-open="' +
 +      esc(s.url) + '" title="' + esc(s.name) + '" aria-label="' +
-+      esc(s.name) + '"><span class="tic" style="background:' + esc(s.color) +
-+      '"><span class="tl">' + esc(s.letter) +
-+      '</span></span><span class="tnm">' + esc(s.name) +
++      esc(s.name) + '"><span class="tic">' + tileIcon(s) +
++      '</span><span class="tnm">' + esc(s.name) +
 +      '</span><span class="rm" data-rm="' + i +
 +      '" role="button" aria-label="Remove ' + esc(s.name) +
 +      '">×</span></button>';
@@ -2232,13 +2422,86 @@ index 0000000..bb7b4e1
 +}
 +
 +// ---- Rendering root ----
++// Fallback paint: builds a small working dashboard with DOM APIs only
++// (no innerHTML, no Trusted Types). Used when the secure renderer cannot
++// start, so a new tab can never be blank white again. Search and
++// shortcuts still work; the full dashboard returns on the next load.
++function paintFallback(reason: string): void {
++  const root = $('#dashboard');
++  if (!root) {
++    return;
++  }
++  while (root.firstChild !== null) {
++    root.removeChild(root.firstChild);
++  }
++  const wrap = document.createElement('div');
++  wrap.className = 'daf-fallback';
++  const logo = document.createElement('img');
++  logo.className = 'logo-img';
++  logo.src = 'daf_logo.png';
++  logo.alt = 'DAF Browser logo';
++  wrap.appendChild(logo);
++  const h = document.createElement('h2');
++  h.textContent = 'DAF Browser';
++  wrap.appendChild(h);
++  const tag = document.createElement('div');
++  tag.className = 'tagline';
++  tag.textContent = 'The official browser of hyperdaf.com';
++  wrap.appendChild(tag);
++  const form = document.createElement('form');
++  form.method = 'get';
++  form.action = 'https://www.google.com/search';
++  form.className = 'dash-search';
++  const q = document.createElement('input');
++  q.type = 'text';
++  q.name = 'q';
++  q.placeholder = 'Search or type a web address';
++  q.setAttribute('aria-label', 'Search or type a web address');
++  form.appendChild(q);
++  const go = document.createElement('button');
++  go.type = 'submit';
++  go.textContent = 'Search';
++  form.appendChild(go);
++  wrap.appendChild(form);
++  const list = document.createElement('div');
++  list.className = 'fallback-links';
++  for (const s of shortcuts) {
++    const a = document.createElement('a');
++    a.href = 'https://' + s.url.replace(/^https?:\/\//, '');
++    a.textContent = s.name;
++    list.appendChild(a);
++  }
++  wrap.appendChild(list);
++  const note = document.createElement('p');
++  note.className = 'fallback-note';
++  note.textContent = reason + ' Search and shortcuts above still work.';
++  wrap.appendChild(note);
++  root.appendChild(wrap);
++}
++
 +function render(): void {
 +  const root = $('#dashboard');
 +  if (!root) {
 +    return;
 +  }
-+  root.innerHTML = trustedHtml(dashboardHTML());
-+  bindDashboard();
++  try {
++    const html = trustedHtml(dashboardHTML());
++    if (html === null) {
++      paintFallback('Dashboard could not start its secure renderer.');
++      return;
++    }
++    root.innerHTML = html;
++  } catch {
++    // Never leave a blank tab.
++    paintFallback('Dashboard could not start.');
++    return;
++  }
++  try {
++    bindDashboard();
++  } catch {
++    // The dashboard HTML is already painted; a binding failure must not
++    // blank it. Controls may be limited until the next load.
++  }
 +}
 +
 +// ---- Shortcuts: open / arm / remove ----
@@ -2698,6 +2961,7 @@ index 0000000..bb7b4e1
 +        url: u,
 +        color: known !== undefined ? known : tileLetterColor(host),
 +        letter: name.charAt(0).toUpperCase(),
++        icon: iconForUrl(u),
 +      });
 +      saveShortcuts();
 +      render();
@@ -2739,9 +3003,26 @@ index 0000000..bb7b4e1
 +}
 +
 +// ---- Init ----
-+render();
-+tickDashClock();
-+window.setInterval(tickDashClock, 1000);
++// render() never throws (it paints the fallback on failure), but guard
++// the rest of init the same way: a clock or weather failure must never
++// take the dashboard down with it.
++try {
++  render();
++} catch {
++  paintFallback('Dashboard could not start.');
++}
++try {
++  tickDashClock();
++} catch {
++  // Clock stays blank; the dashboard is already painted.
++}
++window.setInterval(() => {
++  try {
++    tickDashClock();
++  } catch {
++    // Ignore clock errors.
++  }
++}, 1000);
 +void loadWeather();
 +
 +export {};
@@ -3129,7 +3410,6 @@ rd_d}odM+29>Hk4y{cn_O_ncP7*i+o*LC7IsjDbvz%&(UlI6eIj)uUK`
 
 literal 0
 HcmV?d00001
-
 diff --git a/chrome/browser/resources/new_tab_page/fonts/jetbrainsmono-latin.woff2 b/chrome/browser/resources/new_tab_page/fonts/jetbrainsmono-latin.woff2
 new file mode 100644
 index 0000000000000000000000000000000000000000..8b9bcef210fb1f328b79656e54b932023a8693f6
@@ -3736,7 +4016,6 @@ r2(yo1Bl=>K^D6Z-Fw}n0rNf8~o^%*n`p}$zZGD{>7oV4|0RR91xIGBF
 
 literal 0
 HcmV?d00001
-
 diff --git a/chrome/browser/resources/new_tab_page/fonts/manrope-latin.woff2 b/chrome/browser/resources/new_tab_page/fonts/manrope-latin.woff2
 new file mode 100644
 index 0000000000000000000000000000000000000000..f3122c17df2a36e4971193cc53c1ed8dba44f22f
@@ -4218,7 +4497,6 @@ D{6dAq
 
 literal 0
 HcmV?d00001
-
 diff --git a/chrome/browser/resources/new_tab_page/fonts/notonastaliqurdu-arabic.woff2 b/chrome/browser/resources/new_tab_page/fonts/notonastaliqurdu-arabic.woff2
 new file mode 100644
 index 0000000000000000000000000000000000000000..6bd86f69bf186aa989a2b7327b50011f0acb54fc
@@ -8803,7 +9081,6 @@ f;4zgxR-wt?3~iixcUG|SSTOw_`NA=@{xfzf2ZYa!
 
 literal 0
 HcmV?d00001
-
 diff --git a/chrome/browser/resources/new_tab_page/fonts/sora-latin.woff2 b/chrome/browser/resources/new_tab_page/fonts/sora-latin.woff2
 new file mode 100644
 index 0000000000000000000000000000000000000000..4fe7110520029d225df7bfae42c2368f2599ff53
@@ -9299,7 +9576,6 @@ blB4ST!lQ$Q*b%{o%@3CR`i%0w00000)q0qO
 
 literal 0
 HcmV?d00001
-
 diff --git a/chrome/browser/resources/new_tab_page/new_tab_page.gni b/chrome/browser/resources/new_tab_page/new_tab_page.gni
 index ba92a9b..a8e9c85 100644
 --- a/chrome/browser/resources/new_tab_page/new_tab_page.gni
