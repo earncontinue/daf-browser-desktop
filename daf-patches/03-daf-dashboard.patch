@@ -3,16 +3,22 @@
 # DAF Dashboard as the new-tab page (Template v2, approved 16 Dec 2026):
 # dashboard HTML/CSS/TS + bundled fonts + logo, NTP data-source switch +
 # CSP overrides, TS + grit plumbing.
-# v2 changes vs run #35: professional SVG icons (Template v2), HyperDAF
-# first shortcut, soft-green tiles, Ads stat icon; blank-tab hardening —
-# static fallback content in the HTML and a DOM-API fallback paint in the
-# TS, so a new tab can never be blank white again. Wiring (BUILD.gn,
-# new_tab_page.gni, new_tab_page_ui.cc, build_webui.gni) is unchanged
-# from run #35: still 2 bundle_js entry points, still no
+# v3 changes vs v2 (17 Dec 2026): CONTENT IDENTICAL to v2 — same text hunks,
+# same font/logo bytes. Only the patch FORMAT is fixed: v2 was hand-assembled
+# and its 5 binary hunks were missing the blank line git requires after each
+# "HcmV?d00001" trailer, so `git apply` reported "corrupt binary patch" (run
+# #36, 16 Dec 23:07 PKT), exited 0, applied the text hunks but silently dropped
+# all 5 binary files — and the build then failed on the missing
+# fonts/sora-latin.woff2. v3 was regenerated with real `git diff --binary`,
+# so every binary hunk is properly terminated. Verified: `git apply --check`
+# exits 0 with EMPTY stderr, and a real apply creates all 5 binary files
+# byte-identical to v2's intended bytes.
+# Wiring (BUILD.gn, new_tab_page.gni, new_tab_page_ui.cc, build_webui.gni) is
+# unchanged from run #35: still 2 bundle_js entry points, still no
 # optimize_webui=false (the run #35 crash fix).
 # Apply order: 01, 02, 03, 04 (git apply in glob order, as the
 # staged-build workflow does). Do not edit by hand; regenerate from
-# ~/workspace/daf-browser/patches-v2/ instead.
+# ~/workspace/daf-browser/patches-v3/ instead.
 # License: MPL-2.0 (see repo LICENSE).
 diff --git a/chrome/browser/resources/new_tab_page/BUILD.gn b/chrome/browser/resources/new_tab_page/BUILD.gn
 index 4190731..820b4bd 100644
@@ -3410,6 +3416,7 @@ rd_d}odM+29>Hk4y{cn_O_ncP7*i+o*LC7IsjDbvz%&(UlI6eIj)uUK`
 
 literal 0
 HcmV?d00001
+
 diff --git a/chrome/browser/resources/new_tab_page/fonts/jetbrainsmono-latin.woff2 b/chrome/browser/resources/new_tab_page/fonts/jetbrainsmono-latin.woff2
 new file mode 100644
 index 0000000000000000000000000000000000000000..8b9bcef210fb1f328b79656e54b932023a8693f6
@@ -4016,6 +4023,7 @@ r2(yo1Bl=>K^D6Z-Fw}n0rNf8~o^%*n`p}$zZGD{>7oV4|0RR91xIGBF
 
 literal 0
 HcmV?d00001
+
 diff --git a/chrome/browser/resources/new_tab_page/fonts/manrope-latin.woff2 b/chrome/browser/resources/new_tab_page/fonts/manrope-latin.woff2
 new file mode 100644
 index 0000000000000000000000000000000000000000..f3122c17df2a36e4971193cc53c1ed8dba44f22f
@@ -4497,6 +4505,7 @@ D{6dAq
 
 literal 0
 HcmV?d00001
+
 diff --git a/chrome/browser/resources/new_tab_page/fonts/notonastaliqurdu-arabic.woff2 b/chrome/browser/resources/new_tab_page/fonts/notonastaliqurdu-arabic.woff2
 new file mode 100644
 index 0000000000000000000000000000000000000000..6bd86f69bf186aa989a2b7327b50011f0acb54fc
@@ -9081,6 +9090,7 @@ f;4zgxR-wt?3~iixcUG|SSTOw_`NA=@{xfzf2ZYa!
 
 literal 0
 HcmV?d00001
+
 diff --git a/chrome/browser/resources/new_tab_page/fonts/sora-latin.woff2 b/chrome/browser/resources/new_tab_page/fonts/sora-latin.woff2
 new file mode 100644
 index 0000000000000000000000000000000000000000..4fe7110520029d225df7bfae42c2368f2599ff53
@@ -9576,6 +9586,7 @@ blB4ST!lQ$Q*b%{o%@3CR`i%0w00000)q0qO
 
 literal 0
 HcmV?d00001
+
 diff --git a/chrome/browser/resources/new_tab_page/new_tab_page.gni b/chrome/browser/resources/new_tab_page/new_tab_page.gni
 index ba92a9b..a8e9c85 100644
 --- a/chrome/browser/resources/new_tab_page/new_tab_page.gni
