@@ -399,6 +399,32 @@ Check these on the first run and record the answers in the changelog:
     `compile_timeout_seconds=14400` on the new HEAD; revert-then-apply
     handles the changed patch 03.
 
+23. **Run #36 failed: corrupt binary patch in patch 03 v2 (16–17 Dec 2026)
+    + patch 03 v3 + patch guard.** Run #36 (stage 9, commit 889ab8e7,
+    Template v2 Dashboard + full branding + Settings redesign) failed
+    16 Dec 23:07 PKT after ~34 min, exit 1 — compile error:
+    `chrome/browser/resources/new_tab_page/fonts/sora-latin.woff2`
+    missing, no rule to make it. Root cause (proven from the job log
+    and reproduced locally with git 2.43): patch 03 v2 was
+    hand-assembled and its 5 binary hunks (daf_logo.png + 4 woff2
+    fonts) were missing the blank line git requires after each
+    "HcmV?d00001" trailer line. `git apply` reports "error: corrupt
+    binary patch" for the first such hunk yet still exits 0, applies
+    all text hunks, and silently drops ALL binary files — so BUILD.gn
+    listed fonts that did not exist. The v2 verification missed it
+    because it checked the exit code, not stderr. Fix (17 Dec):
+    patch 03 v3 (530,986 bytes, sha256 7812073e…), content byte-identical
+    to v2 (same text hunks, same font/logo bytes, decoded from v2 and
+    verified by size + magic), regenerated with real
+    `git diff --binary` so every binary hunk is properly terminated;
+    verified by `git apply --check` (exit 0, EMPTY stderr), real apply
+    (all 12 files byte-match), and reverse-apply/re-apply. A new
+    "Verify DAF patch files landed" step now runs right after "Apply
+    DAF patches" and fails loudly naming any missing dashboard/logo/
+    font file, so a silent partial apply can never burn a 4h compile
+    again. Run #30's build-artifact expired 17 Dec 03:04 PKT, so the
+    next build is a FRESH stage-1 chain (no resume point; 15–35 h).
+
 ## Open questions
 
 - Artifact-storage enforcement for public repos (see checklist item 2).
