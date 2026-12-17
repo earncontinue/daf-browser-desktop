@@ -324,6 +324,41 @@ jobs:
             echo "Phase 0 trial: no DAF patches yet — building stock Chromium."
           fi
 
+      # 6b. Verify the patches actually landed (run #36 lesson, 17 Dec 2026):
+      # `git apply` prints "error: corrupt binary patch" for a malformed
+      # binary hunk yet still exits 0, so the patch step can "succeed"
+      # while binary files (Dashboard fonts/logo) never land — the build
+      # then fails much later at compile. Fail LOUDLY here, naming the
+      # missing file, instead of burning a 4h compile box.
+      - name: Verify DAF patch files landed
+        shell: bash
+        run: |
+          if [ ! -d "$GITHUB_WORKSPACE/daf-repo/daf-patches" ]; then
+            echo "Phase 0 trial: no DAF patches to verify."
+            exit 0
+          fi
+          cd /d/daf-browser/build/src
+          MISSING=""
+          for f in \
+            "chrome/browser/resources/new_tab_page/daf_dashboard.html" \
+            "chrome/browser/resources/new_tab_page/daf_dashboard.css" \
+            "chrome/browser/resources/new_tab_page/daf_dashboard.ts" \
+            "chrome/browser/resources/new_tab_page/daf_logo.png" \
+            "chrome/browser/resources/new_tab_page/fonts/sora-latin.woff2" \
+            "chrome/browser/resources/new_tab_page/fonts/manrope-latin.woff2" \
+            "chrome/browser/resources/new_tab_page/fonts/notonastaliqurdu-arabic.woff2" \
+            "chrome/browser/resources/new_tab_page/fonts/jetbrainsmono-latin.woff2"; do
+            if [ ! -s "$f" ]; then
+              echo "FATAL: DAF patch file missing or empty: $f"
+              MISSING="$MISSING $f"
+            fi
+          done
+          if [ -n "$MISSING" ]; then
+            echo "FATAL: patch step succeeded but files are missing — a binary patch hunk did not land (see run #36). Fix the patch, do not re-run."
+            exit 1
+          fi
+          echo "DAF patch files verified: dashboard + logo + 4 fonts present."
+
       # 7. Generate the build files with the slim GN args.
       - name: Generate build files (gn gen)
         shell: bash
