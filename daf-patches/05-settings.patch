@@ -1,4 +1,4 @@
-# 05-settings.patch
+# 05-settings.patch v2
 # DAF Browser Phase 1 — Chromium 147.0.7727.101
 # Settings redesign in DAF style (Template v2): DAF green #69b400/#4e8f00,
 # soft green #eef7dd, Manrope + Sora, white cards, light grey background.
@@ -6,8 +6,13 @@
 #   settings.html after md_colors.css and listed in BUILD.gn static_files.
 #   It re-points the stock --cr-* / --md-* variables at DAF colours; those
 #   variables inherit into the settings components' shadow DOM.
-# - settings_shared.css: DAF link/heading/separator overrides (same file,
-#   later rules win inside every component that includes this shared style).
+# - settings_shared.css: DAF link/heading/separator declarations MERGED
+#   into the existing stock rules (h2 color #4e8f00 + Sora font-family,
+#   a[href] color #4e8f00, .settings-box border-top 1px solid #dfe8d8).
+#   v1 appended separate rules for these selectors and run #39 stage 3
+#   failed lint_css with no-duplicate-selectors (3 errors); merged rules
+#   give identical computed styles with no selector declared twice.
+#   daf_settings.css also uses #fff (not #ffffff) per color-hex-length.
 # - chrome/app/settings_strings.grdp + settings_chromium_strings.grdp:
 #   "Chromium" -> "DAF Browser" in every Settings string (ChromiumOS kept),
 #   "You and Google" -> "You and DAF", "Google Chrome help" ->
@@ -25,7 +30,7 @@
 # "Chromium" brand prefix is removed).
 # Apply order: 01, 02, 03, 04, 05 (git apply in glob order, as the
 # staged-build workflow does). Do not edit by hand; regenerate from
-# ~/workspace/daf-browser/patches-v2/ instead.
+# ~/workspace/daf-browser/patch05-fix/ instead.
 # License: MPL-2.0 (see repo LICENSE).
 diff --git a/chrome/app/settings_chromium_strings.grdp b/chrome/app/settings_chromium_strings.grdp
 index b154e2b..61c6248 100644
@@ -750,7 +755,7 @@ index da914af..baeb153 100644
    # -----------------web_component_files start ---------------------------------
 diff --git a/chrome/browser/resources/settings/daf_settings.css b/chrome/browser/resources/settings/daf_settings.css
 new file mode 100644
-index 0000000..b943099
+index 0000000..a1e4c12
 --- /dev/null
 +++ b/chrome/browser/resources/settings/daf_settings.css
 @@ -0,0 +1,75 @@
@@ -772,7 +777,7 @@ index 0000000..b943099
 +  --daf-soft: #eef7dd;
 +  --daf-teal: #0a7d6e;
 +  --daf-bg: #f4f6f1;
-+  --daf-card: #ffffff;
++  --daf-card: #fff;
 +  --daf-border: #dfe8d8;
 +  --daf-text: #1e2a1a;
 +  --daf-text-secondary: #5f6b52;
@@ -783,7 +788,7 @@ index 0000000..b943099
 +  --cr-secondary-text-color: #5f6b52;
 +  --cr-link-color: #4e8f00;
 +  --cr-separator-line: 1px solid #dfe8d8;
-+  --cr-card-background-color: #ffffff;
++  --cr-card-background-color: #fff;
 +
 +  /* Toggle (on-state) colours. Best effort: if a Chromium version renames
 +   * these variables the toggles simply keep the stock colour. */
@@ -842,26 +847,35 @@ index 6af2c41..4f84aaf 100644
      html {
        overflow: hidden;
 diff --git a/chrome/browser/resources/settings/settings_shared.css b/chrome/browser/resources/settings/settings_shared.css
-index 37ebfb1..daaf744 100644
+index 37ebfb1..959d884 100644
 --- a/chrome/browser/resources/settings/settings_shared.css
 +++ b/chrome/browser/resources/settings/settings_shared.css
-@@ -360,3 +360,19 @@ iron-list,
- .flex {
-   flex: 1;
- }
-+
-+/* DAF Browser: DAF accent overrides (Template v2). These rules sit after
-+ * the stock rules in this file so they win at equal specificity inside
-+ * every settings component that includes this shared style. */
-+a[href] {
+@@ -24,8 +24,9 @@ h2 {
+   align-items: center;
+   /* TODO(crbug.com/454617005): consider changing to auto */
+   align-self: flex-start;
+-  color: var(--cr-secondary-text-color);
 +  color: #4e8f00;
-+}
-+
-+h2 {
-+  color: #4e8f00;
+   display: flex;
 +  font-family: 'Sora', 'Manrope', Roboto, 'Segoe UI', sans-serif;
-+}
-+
-+.settings-box {
+   font-size: inherit;
+   font-weight: 500;
+   margin: 0;
+@@ -78,7 +79,7 @@ iron-list[risk-selection] {
+ }
+ 
+ a[href] {
+-  color: var(--cr-link-color);
++  color: #4e8f00;
+ }
+ 
+ /* For elements that are simple out-links but don't look like anchors. */
+@@ -188,7 +189,7 @@ cr-radio-group {
+  * setting section (page or subpage). */
+ .settings-box {
+   align-items: center;
+-  border-top: var(--cr-separator-line);
 +  border-top: 1px solid #dfe8d8;
-+}
+   display: flex;
+   min-height: var(--cr-section-min-height);
+   padding: 0 var(--cr-section-padding);
