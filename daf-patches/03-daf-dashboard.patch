@@ -16,9 +16,16 @@
 # Wiring (BUILD.gn, new_tab_page.gni, new_tab_page_ui.cc, build_webui.gni) is
 # unchanged from run #35: still 2 bundle_js entry points, still no
 # optimize_webui=false (the run #35 crash fix).
+# v4 changes vs v3 (20 Dec 2026): ONLY the TS2322 fix (run #42 stage 5,
+# 18 Dec 22:46 PKT): trustedHtml() can return null, and three call sites
+# in openAllShortcuts() assigned its result straight to innerHTML, which
+# needs string | TrustedHTML. New setInnerHtml() helper routes all three
+# through one null-safe write (empty HTML clears via textContent, which
+# needs no policy); behaviour is unchanged. Everything else — all other
+# text hunks, all 5 binary hunks — byte-identical to v3.
 # Apply order: 01, 02, 03, 04 (git apply in glob order, as the
 # staged-build workflow does). Do not edit by hand; regenerate from
-# ~/workspace/daf-browser/patches-v3/ instead.
+# ~/workspace/daf-browser/patch03-ts2322-fix/ instead.
 # License: MPL-2.0 (see repo LICENSE).
 diff --git a/chrome/browser/resources/new_tab_page/BUILD.gn b/chrome/browser/resources/new_tab_page/BUILD.gn
 index 4190731..820b4bd 100644
@@ -1420,7 +1427,7 @@ new file mode 100644
 index 0000000..93bb81b
 --- /dev/null
 +++ b/chrome/browser/resources/new_tab_page/daf_dashboard.ts
-@@ -0,0 +1,1611 @@
+@@ -0,0 +1,1628 @@
 +// Copyright 2026 HyperDAF. All rights reserved.
 +//
 +// DAF Browser — DAF Dashboard (new-tab page).
@@ -1685,6 +1692,23 @@ index 0000000..93bb81b
 +    }
 +  }
 +  return dafHtmlPolicy.createHTML(s);
++}
++
++// Sets an element's HTML through the 'daf-dashboard' Trusted Types policy.
++// When the policy is unavailable (trustedHtml() returns null), non-empty
++// HTML is left untouched so the dashboard underneath stays usable, and
++// empty HTML is cleared through the DOM API instead — textContent needs
++// no Trusted Types policy, and the result is identical. This keeps every
++// innerHTML write null-safe without changing what the user sees.
++function setInnerHtml(root: HTMLElement, s: string): void {
++  const html = trustedHtml(s);
++  if (html === null) {
++    if (s === '') {
++      root.textContent = '';
++    }
++    return;
++  }
++  root.innerHTML = html;
 +}
 +
 +function $(sel: string, root: ParentNode = document): HTMLElement | null {
@@ -2592,7 +2616,7 @@ index 0000000..93bb81b
 +  if (!root) {
 +    return;
 +  }
-+  root.innerHTML = trustedHtml(
++  setInnerHtml(root,
 +      '<div class="allview"><div class="allview-head"><button class="allview-back" id="allBack" aria-label="Back">←</button><h2>Shortcuts</h2><span class="allview-count">' +
 +      shortcuts.length +
 +      (shortcuts.length === 1 ? ' shortcut' : ' shortcuts') +
@@ -2603,14 +2627,14 @@ index 0000000..93bb81b
 +  const back = $('#allBack');
 +  if (back) {
 +    back.addEventListener('click', (): void => {
-+      root.innerHTML = trustedHtml('');
++      setInnerHtml(root, '');
 +    });
 +  }
 +  bindDial($('#allDial'));
 +  const ab = $('#addShortcutAll');
 +  if (ab) {
 +    ab.addEventListener('click', (): void => {
-+      root.innerHTML = trustedHtml('');
++      setInnerHtml(root, '');
 +      const f = $('#addForm');
 +      const urlInput = $('#addUrl') as HTMLInputElement | null;
 +      if (f) {
